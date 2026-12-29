@@ -1,0 +1,202 @@
+[
+ {
+  "id": "seq_001",
+  "dna": "CCTGACAAGTTTGCCGCAATGCGATCCGTATTGCCGGGGGCAGCGCAGTA",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_002",
+  "dna": "CGTCCAACCCTATTTTTCTATCAGTTTAGAATTAAGCATCCAATCCTTGG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_003",
+  "dna": "GGTCGCCTCCCGTAATACTACACGAATTGACGAGAACGAGACGAGAACGT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_004",
+  "dna": "AAGGACTTGTTGCCACTTGTTGGTACTTGTTGTGAACTTGTTGTCACTTGTTGCTTGTTA",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_005",
+  "dna": "GACTATAGGCTGCCAAACTGTCGCATCACATGCCAAAACGATTAACTGAT",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_006",
+  "dna": "TGATTCATTTCACGGTATCGCGTCACGGTATCTAAGACTAACCTGCCTCT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_007",
+  "dna": "GAGAAGCCGTATTAGTGCGTATCAATTCGTATTAGTACCTTGGGGGTCGT",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_008",
+  "dna": "TCATTAATGCGTTCGCTAATGCGTCTATAATGCGTTGATAATGCGTCTACTAATGCGTGACGTAATGCGTGCTCCC",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_009",
+  "dna": "CTAACAGCGCAAACCGGCTAACCCGCTCCCTATGTTGTGCGGTCGTGCTC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_010",
+  "dna": "AGCACTAAAGAAACTAAAGATACCTAAAGATACTAAAGAACATCTAAAGACACTAAAGACGTCCGAA",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_011",
+  "dna": "CGCTTAAGTTCCGCAGGATTTAGTCCTAGCCCTCCGCAGGATTTAGGTAC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_012",
+  "dna": "TCTGTTGTCGGAAGTTTGTCGGAATGTTGTCGGAGAACTTGTCGGAAGTTGTCGGAACGTTGTCGGATGAGAC",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_013",
+  "dna": "GGTGGTTTATTGCAGTGTTCCCAAGCCTGCAAATCGGTGGTTTATTGCAT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_014",
+  "dna": "AAAGCTCACACGTAGGGGATCAGGGGATCACCTTCTAATCTATTGTCACA",
+  "truth": "none"
+ },
+ {
+  "id": "seq_015",
+  "dna": "TATTTCCACCCCCGGTCCACCCCCTTCCACCCCGGCATCCACCCCTTTACAC",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_016",
+  "dna": "TAGTAAGGGTACAACTCTAGAGGAGATCCTGGGTGACGAACGTGTCGCGA",
+  "truth": "none"
+ },
+ {
+  "id": "seq_017",
+  "dna": "AGTACCGTCAGGAGTCGATGGGGGACTGTGCGTTGGTCTAGCATGTAGGG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_018",
+  "dna": "TAATGGGAACTTTACAGCTTGTAGGAACTTTACAGCTGACGTGCCTAACC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_019",
+  "dna": "TCGCAGAGGCGCGCCCAGAGGCGCCCTAGAGGCGCAAGAGAGGCGCGCGAGAGGCGCGGAAGAGGCGCACTATG",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_020",
+  "dna": "TTGCGTAAGTTGATGTAAGTCATGTAAGTCGGTAAGTCTGTAAGTTACTGTG",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_021",
+  "dna": "GGTCGGCAGAAGCGCACACGGTGGGCGTTCGAGAGGAGAATTCAACAGGC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_022",
+  "dna": "AAACAATCTCTGTTTAAATCTCTGCCCAAATCTCTGTCAATCTCTGTGCCTCCA",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_023",
+  "dna": "CTTGTTTATGTTTACCCTTGCGGAGCTTGTGATCCGGTTTATGTTTACCC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_024",
+  "dna": "GCTGATGAACTCTCGTTGGGGGACCTGCAGGACTGCTTCCTGGAGCTCTA",
+  "truth": "none"
+ },
+ {
+  "id": "seq_025",
+  "dna": "CAAACTTGCAGGGTAACTTGCAAAACTCCCACGTTCCTGTTACATACGTA",
+  "truth": "none"
+ },
+ {
+  "id": "seq_026",
+  "dna": "TGTATGATTTTGTCGAAATTTTGTCGAAAAAGCCGGGACCCGATACAATG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_027",
+  "dna": "ACTTATCACGTAGTCAGATGCCATGGGGATCCCATCGCATGTTGCCTACG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_028",
+  "dna": "GCGGACCCGTGAACTTACTACACTCCTCGAGGAGTGGGCAAGCGCGACGC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_029",
+  "dna": "CAACGGCGAGTATGTCCTTTACATTTGCTGTATGTCTGAGAGGTACAGGG",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_030",
+  "dna": "GGATCGTTCAATTCTGCACCAGAGACTCGACCCGGCCTAGCGATCATACG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_031",
+  "dna": "TCCAGGTCGCGGACGCAGGCGATGTGTCTACACCGAATGCTCCTTTTAAG",
+  "truth": "none"
+ },
+ {
+  "id": "seq_032",
+  "dna": "GACAAGGGGCACTAATTGTCAGTGGTCGTAACGCTATGCGGGTAAATACC",
+  "truth": "none"
+ },
+ {
+  "id": "seq_033",
+  "dna": "ATCCTTAAGGAGAGGGTCCAACTGAATGTACGTGTTTTATGTTTTTATGT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_034",
+  "dna": "GCCCTTTATGAAATGAACACGGGCATATGAAAATGACTGGTTTACGATAG",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_035",
+  "dna": "GGTCCAGAAACGACAGAAACCTCAGAAACGGCAGAAACGTAACAGAAACTTTCAGAAACACAACGC",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_036",
+  "dna": "TCGCGGAGACTTGCCTTCTAGGCAATACACCTCGAGAATCGAATCTGGTT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_037",
+  "dna": "ACAGATAGTGTAGAAGCACACGACCGGCGTTAGAAGCGGAGAAACTCTAT",
+  "truth": "chance_motif"
+ },
+ {
+  "id": "seq_038",
+  "dna": "TAACCGCGGTCGTTCCGCGGTCCATCCGCGGTCACCCCGCGGTCAAGCGAA",
+  "truth": "repeat_array"
+ },
+ {
+  "id": "seq_039",
+  "dna": "CCCTCGCGATGCCTAGTGGAATTTATGCAAGGTACAATGAACCAAGGTGT",
+  "truth": "none"
+ },
+ {
+  "id": "seq_040",
+  "dna": "AAACGCATCTGGTCATTTGATCGTGATAATCGCGCCGGCAAGTAAGACTC",
+  "truth": "none"
+ }
+]
