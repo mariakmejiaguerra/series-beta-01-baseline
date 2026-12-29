@@ -193,6 +193,27 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ---
 
+## 12. Segunda corrida de prueba: Sonnet 5.5 sobre el toy, con `max_tokens` 8000 · `a63ee85`
+
+**Qué se corrió:** el modelo por defecto (`claude-sonnet-5-5`) sobre `data/toy_sequences.json`, en el orden original, con el código nuevo. No era la repetición con Haiku sobre `dataset_v1.json` que se había planeado: las variables `HARNESS_MODEL` y `HARNESS_DATA` no estaban en el comando.
+
+**Resultado:** cero `INCOMPLETO`. Con 8000 tokens por llamada, las 5 secuencias llegaron a un veredicto.
+
+| método | aciertos | tp | fp | tn | fn |
+|---|---|---|---|---|---|
+| copias | 5/5 | 1 | 0 | 4 | 0 |
+| repetida | 2/5 | 1 | 3 | 1 | 0 |
+| siempre_no | 4/5 | 0 | 0 | 4 | 1 |
+| harness (Sonnet 5.5) | 3/5 | 1 | 2 | 2 | 0 |
+
+El harness encontró el positivo (`seq_002`) y dejó sobrevivir a `seq_001` y `seq_003`, que son `none` con repeticiones exactas. Es el mismo resultado que en el post 00 corrida 3, y la regla `copias` lo supera sin gastar nada.
+
+**Tokens y costo:** 31.799 de entrada y 16.720 de salida, 0,2308 USD estimados, unos 0,046 USD por secuencia, en línea con las corridas del post 00. Saldo de la Console: pendiente de anotar.
+
+**Una pregunta que quedó respondida:** 14 de las 15 llamadas de esta corrida empiezan con un bloque `thinking`, así que Sonnet 5.5 también razona antes de responder. Las salidas de 1.300 a 1.900 tokens para pedir "3 o 4 líneas", que se anotaron en el post 00 como verbosidad del Explorer, incluían ese razonamiento.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
