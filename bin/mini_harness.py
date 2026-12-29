@@ -23,6 +23,7 @@ from pathlib import Path
 
 from anthropic import Anthropic
 from agent_loop import agent_loop, MAX_TOKENS
+from null_model import shuffle_null, MODES, MAX_N
 from pricing import cost_usd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,8 +75,17 @@ CRITIC_TOOLS = [
      "input_schema": {"type": "object",
                       "properties": {"dna": {"type": "string"}},
                       "required": ["dna"]}},
+    {"name": "shuffle_null",
+     "description": ("Control por azar: cuenta el motivo en n secuencias nulas del mismo largo y da cuántas "
+                     "igualan o superan lo observado (p_value). mode 'composicion' baraja la secuencia; "
+                     "'markov1' simula un modelo de Markov de orden 1 ajustado a ella."),
+     "input_schema": {"type": "object",
+                      "properties": {"dna": {"type": "string"}, "motif": {"type": "string"},
+                                     "mode": {"type": "string", "enum": list(MODES)},
+                                     "n": {"type": "integer", "description": f"máximo {MAX_N}"}},
+                      "required": ["dna", "motif"]}},
 ]
-CRITIC_IMPLS = {"count_motif": count_motif, "check_alphabet": check_alphabet}
+CRITIC_IMPLS = {"count_motif": count_motif, "check_alphabet": check_alphabet, "shuffle_null": shuffle_null}
 
 # ---------- una corrida = una carpeta ----------
 def commit_hash():

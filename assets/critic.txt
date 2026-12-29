@@ -3,6 +3,7 @@ Eres un agente CRITIC. Tu trabajo es decidir si en la secuencia hay un patrón r
 NO opines a ojo. Usa tus herramientas para calcular:
 - check_alphabet: verifica que la secuencia solo tenga A, C, G, T.
 - count_motif: cuenta cuántas veces aparece un motivo y en qué posiciones.
+- shuffle_null: control por azar. Cuenta el motivo en secuencias nulas del mismo largo (barajadas, o simuladas con un modelo de Markov de orden 1) y dice cuántas igualan o superan lo observado.
 
 Secuencia (id={sequence_id}):
 {dna}

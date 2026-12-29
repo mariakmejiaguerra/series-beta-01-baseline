@@ -6,7 +6,7 @@ Minimo ejemplo.
 |---|---|---|
 | El while | `bin/agent_loop.py` | llama al modelo, ejecuta herramientas, repite |
 | Roles | `assets/explorer.txt`, `assets/critic.txt` | prompts versionados |
-| Herramientas | `bin/mini_harness.py` | el Critic calcula (count_motif, check_alphabet) |
+| Herramientas | `bin/mini_harness.py` | el Critic calcula y falsifica (`count_motif`, `check_alphabet`, `shuffle_null` en `bin/null_model.py`) |
 | Memoria | `results/<run>/notebook.md` | cuaderno por corrida |
 | Datos | `data/toy_sequences.json` | patrón real (seq_002) y patrón por azar (seq_004); `truth` no se muestra a los agentes |
 | Vista | `bin/tui_harness.py` | solo pinta eventos |

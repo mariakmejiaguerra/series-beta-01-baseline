@@ -239,6 +239,25 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 ---
 
+## 14. Critic v3: una herramienta de falsificación · `HASH`
+
+**Qué había:** la entrada 13 muestra que el Critic descartó 4 positivos (`seq_004`, `seq_015`, `seq_019`, `seq_020`) tras confirmar los recuentos con `count_motif`. En los cuatro pide un control (barajado o modelo de Markov) que sus herramientas no pueden ejecutar, y por ser escéptico por defecto responde `DESCARTADO`.
+
+**Qué cambió:**
+- `bin/null_model.py` define `shuffle_null(dna, motif, mode, n)`. Cuenta el motivo en `n` secuencias nulas del mismo largo (por defecto 1000, máximo 5000) y devuelve el recuento observado, la media y el máximo del nulo, cuántas igualan o superan lo observado y un `p_value`. Con 1000 nulos el mínimo posible es 1/1001. La semilla es fija, así que la misma llamada da siempre el mismo resultado.
+- `mode="composicion"` baraja la secuencia. `mode="markov1"` simula un modelo de Markov de orden 1 ajustado a la propia secuencia, y avisa en el resultado de que sus parámetros salen de la misma secuencia donde se busca el motivo.
+- `assets/critic.txt` ganó una línea que nombra la herramienta. El prompt no dice qué umbral de `p_value` usar ni cuándo preferir un modo: eso lo decide el Critic.
+
+**Lo que muestran los tests:** en un array sintético de 5 copias, `composicion` da `p_value` 0,001 (el mínimo) y `markov1` da 0,009. El modelo de Markov absorbe parte del patrón porque se ajusta a la secuencia que lo contiene, que es la circularidad que el Critic señalaba a mano.
+
+**Pre-registro (antes de correr):** misma configuración que la entrada 13 (Haiku 5.5, `dataset_v1`, `--shuffle 1`, `max_tokens` 8000) con el Critic nuevo.
+- Se espera encontrar más de 6 de los 10 positivos.
+- Lo refutaría que el resultado sea 6 o menos, o que los falsos positivos pasen de 2 (la herramienta no distingue), o que aparezcan `INCOMPLETO` por falta de pasos (`max_steps` 8).
+- Se mide además tokens, costo y cuántas veces usa cada modo.
+- Son dos cambios a la vez (herramienta y una línea del prompt), pero forman un solo cambio de diseño. Una sola corrida no mide variación; las réplicas dicen cuánto pesa la diferencia.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
