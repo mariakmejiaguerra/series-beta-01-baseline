@@ -208,7 +208,7 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 El harness encontró el positivo (`seq_002`) y dejó sobrevivir a `seq_001` y `seq_003`, que son `none` con repeticiones exactas. Es el mismo resultado que en el post 00 corrida 3, y la regla `copias` lo supera sin gastar nada.
 
-**Tokens y costo:** 31.799 de entrada y 16.720 de salida, 0,2308 USD estimados, unos 0,046 USD por secuencia, en línea con las corridas del post 00. Saldo de la Console: pendiente de anotar.
+**Tokens y costo:** 31.799 de entrada y 16.720 de salida, 0,2308 USD estimados, unos 0,046 USD por secuencia, en línea con las corridas del post 00. Saldo de la Console: de 4,38 a 4,15 USD, es decir 0,23 USD, que coincide con la estimación de 0,2308 y confirma otra vez la tarifa de Sonnet 5.5.
 
 **Una pregunta que quedó respondida:** 14 de las 15 llamadas de esta corrida empiezan con un bloque `thinking`, así que Sonnet 5.5 también razona antes de responder. Las salidas de 1.300 a 1.900 tokens para pedir "3 o 4 líneas", que se anotaron en el post 00 como verbosidad del Explorer, incluían ese razonamiento.
 
