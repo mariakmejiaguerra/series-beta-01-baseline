@@ -129,6 +129,32 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ---
 
+## 8. Presupuesto de tokens y cobertura · `d6879c8`
+
+**Qué había:** el harness procesaba todas las secuencias, costara lo que costara, y `summary.json` no decía qué se había leído.
+
+**Qué cambió:**
+- `--budget-tokens T` deja de leer al pasar T tokens. El presupuesto se revisa antes de empezar cada secuencia, así que la última puede pasarse del tope; esa diferencia queda en `tokens_over_budget`. Lo que no se alcanza a leer queda `unread`.
+- `--shuffle SEED` ordena al azar de forma reproducible, y `--n N` toma una muestra de N. Sin barajar, un presupuesto corto lee siempre las mismas secuencias del principio.
+- `summary.json` tiene una sección `coverage`: seleccionadas, leídas, sin leer, patrones reales en la muestra, encontrados, perdidos sin leer, perdidos por descartar, perdidos por quedar `INCOMPLETO` y falsos positivos. `meta.json` guarda `shuffle_seed`, `n`, `budget_tokens` y `dataset_sha`, el hash del archivo de datos.
+- `evaluate.py` imprime la cobertura de la corrida.
+
+**Un fallo que encontró una prueba:** `start_run` usaba una variable `n` como contador de colisiones de carpeta, y pisaba el parámetro `n` recién añadido. `meta.json` habría guardado `n=1` sin importar lo pedido. La prueba que comprueba el `meta.json` lo detectó, y se corrigió en el mismo commit con otro nombre para el contador.
+
+**Por qué los positivos perdidos se cuentan por separado:** un positivo que no se leyó, uno que se leyó y se descartó y uno cuya secuencia quedó incompleta son fallos de naturaleza distinta (presupuesto, juicio, corte). Con una sola cifra de "perdidos" no se vería cuál conviene arreglar.
+
+---
+
+## 9. Vista compacta del TUI · `69320c6`
+
+**Qué había:** una fila por secuencia, que con 40 no cabe en una terminal de 35 filas.
+
+**Qué cambió:** una celda por secuencia en una placa de 10 columnas. Los símbolos son `○` cola, `●` leyendo, `✔` sobrevive, `✘` descartado, `⚠` incompleto y `░` sin leer. La barra inferior cuenta cada uno. Al terminar, el TUI imprime el resumen de cobertura. `bin/tests/demo_tui.py` acepta `--data` para ensayar el encuadre con 40 secuencias sin gastar API.
+
+**Comprobación:** el TUI corrió con `data/dataset_v2.json` en un terminal de 110 por 35 con el cliente falso, y la placa de 40 secuencias cabe junto con los paneles de eventos y mensajes.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
@@ -142,7 +168,6 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Cobertura y presupuesto de tokens, y un TUI que quepa con 40 secuencias.
 - Repeticiones de la misma configuración y decisión sobre `--temperature`.
 - Primera corrida real: Haiku 5.5 sobre v1 y v2, con la regla de arriba.
 - Verificar las tarifas de Haiku 5.5 contra la página oficial.
