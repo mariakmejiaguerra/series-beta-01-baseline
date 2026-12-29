@@ -53,8 +53,6 @@ La línea base son tres reglas sin IA (`bin/baseline.py`). Cada una lee la secue
 | `repetida` | hay patrón si una subsecuencia aparece dos veces sin solaparse: detecta cualquier repetición exacta | 8 pb o más |
 | `siempre_no` | nunca ve patrón: con 10 positivos en 40 acierta 30, es el mínimo a superar | no tiene |
 
-Los umbrales se fijaron una vez con el toy de cinco secuencias (donde el array tiene 5 copias) y no se reajustaron con los conjuntos de 40. Por eso `copias` no detecta los 3 arrays de 4 copias.
-
 ## Qué pasó al correrlo
 
 Aciertos sobre 40 secuencias (10 positivos), con la línea base y con Haiku 5.5:
