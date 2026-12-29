@@ -13,6 +13,18 @@ Minimo ejemplo.
 | Línea base | `bin/baseline.py` | reglas sin IA (copias, repetición más larga, siempre "no") |
 | Evaluación | `bin/evaluate.py` | compara reglas y corridas con `truth`; las `INCOMPLETO` se informan aparte |
 
+## Diagramas
+
+Arquitectura del harness y de la línea base:
+
+![Arquitectura](docs/figures/arquitectura_series_beta_01_es.svg)
+
+Cuadrícula del experimento (lo punteado está por correr):
+
+![Experimento](docs/figures/experimento_series_beta_01_es.svg)
+
+Versión en inglés: [arquitectura](docs/figures/architecture_series_beta_01_en.svg) · [experimento](docs/figures/experiment_series_beta_01_en.svg).
+
 ## Correr
 Asumimos que ya leíste [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while) y tienes el entorno `series-beta`. Este post añade dependencias, así que primero actualízalo:
 ```
