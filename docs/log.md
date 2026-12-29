@@ -293,7 +293,7 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 El mismo comando de la entrada 15 (Haiku 5.5, `dataset_v1`, `--shuffle 1`), con el mismo código de `bin/` y `assets/`; entre `4053dda` y `bfd9a7a` solo cambió `docs/`. Carpeta: `results/20261229-140406_bfd9a7a`.
 
-**Resultado:** 35 de 40 aciertos, igual que la primera réplica. 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Costo estimado 0,1917 USD (1.091.146 tokens de entrada y 165.262 de salida).
+**Resultado:** 35 de 40 aciertos, igual que la primera réplica. 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Costo estimado 0,1917 USD (1.091.146 tokens de entrada y 165.262 de salida). El saldo bajó de 3,78 a 3,59 USD, es decir 0,19 USD.
 
 | positivo | réplica 1 (`4053dda`) | réplica 2 (`bfd9a7a`) |
 |---|---|---|
@@ -336,7 +336,7 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 | siempre_no | 30/40 | 30/40 | 0 | 0 | 30 | 10 |
 | harness (Haiku 5.5, Critic v3) | 35/40 (réplica 1) | 27/40 | 3 | 6 | 24 | 7 |
 
-**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`. Encontró 3 de 10 positivos (`seq_012`, `seq_035`, `seq_008`) y dejó sobrevivir a 6 `none`. Costo estimado 0,2059 USD (1.156.000 tokens de entrada y 180.501 de salida); `shuffle_null` se llamó 93 veces.
+**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`. Encontró 3 de 10 positivos (`seq_012`, `seq_035`, `seq_008`) y dejó sobrevivir a 6 `none`. Costo estimado 0,2059 USD (1.156.000 tokens de entrada y 180.501 de salida); `shuffle_null` se llamó 93 veces. El saldo de la Console bajó de 3,59 a 3,38 USD, es decir 0,21 USD, y coincide con la estimación.
 
 **Los 6 falsos positivos son seis de los 10 `none` con repetición incidental** (`seq_006`, `seq_018`, `seq_023`, `seq_011`, `seq_013`, `seq_026`, con repeticiones de 10 a 14 pb). Ninguno de los 14 `none` sin repetición sobrevivió. En v1, donde los `none` no repiten ningún 6-mer, no hubo falsos positivos.
 
