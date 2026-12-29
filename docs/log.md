@@ -264,7 +264,7 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 `HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json python bin/tui_harness.py --shuffle 1`, igual que la entrada 13 salvo el Critic.
 
-**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Según el pre-registro de la entrada 14 (se refutaba con 6 o menos), la hipótesis queda refutada: la herramienta no subió los positivos encontrados, que bajaron de 6 a 5. Costo estimado 0,1932 USD (1.115.691 tokens de entrada y 163.272 de salida), frente a 0,1809 antes.
+**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Según el pre-registro de la entrada 14 (se refutaba con 6 o menos), la hipótesis queda refutada: la herramienta no subió los positivos encontrados, que bajaron de 6 a 5. Costo estimado 0,1932 USD (1.115.691 tokens de entrada y 163.272 de salida), frente a 0,1809 antes. El saldo de la Console bajó de 3,97 a 3,78 USD, es decir 0,19 USD, y coincide con la estimación.
 
 | positivo | Critic v2 (entrada 13) | Critic v3 |
 |---|---|---|
