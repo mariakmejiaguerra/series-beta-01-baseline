@@ -109,7 +109,7 @@ Un harness mínimo, en la línea de la arquitectura de agentes de:
 
 Yoon PH, Athukoralage JS, Ameisen E, et al. Autonomous AI agents discover reverse transcriptases with tandem repeat arrays. bioRxiv (2026). https://doi.org/10.64898/2026.10.05.755809
 
-Los `repeat_array` de `data/toy_sequences.json` aluden a los arrays de repeticiones en tándem que describe.
+Los `repeat_array` de `data/*.json` aluden a los arrays de repeticiones en tándem que describe el preprint de Yoon y colaboradores.
 
 ## Cómo se hizo
 Autoría y dirección: María Katherine Mejía Guerra. Definió la idea, la estructura del
