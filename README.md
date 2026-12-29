@@ -21,7 +21,17 @@ ant auth login                 # inicia sesión; o: export ANTHROPIC_API_KEY=...
 python bin/tui_harness.py      # o: python bin/mini_harness.py
 ```
 Cada corrida crea `results/<fecha>_<hash>/` con `meta.json`, `events.jsonl`, `notebook.md`, `summary.json`.
-Para compararla con la línea base: `python bin/evaluate.py results/<corrida>/summary.json`.
+Con el conjunto de 40 secuencias, otro modelo y un tope de gasto:
+
+```bash
+HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json \
+  python bin/tui_harness.py --shuffle 1 --budget-tokens 200000
+```
+
+- `--budget-tokens T`: deja de empezar secuencias al pasar T tokens; las que no se alcanzan quedan `sin leer`. La última puede pasarse del tope.
+- `--shuffle SEED`: orden aleatorio reproducible. `--n N`: muestra de N secuencias.
+
+Para compararla con la línea base: `python bin/evaluate.py results/<corrida>/summary.json` (incluye la cobertura de la corrida).
 El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS_MODEL` (queda registrado en `meta.json`).
 
 ### ¿Sin API key?
