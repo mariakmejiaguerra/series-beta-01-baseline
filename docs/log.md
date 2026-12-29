@@ -289,6 +289,31 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 ---
 
+## 16. Réplica del Critic v3 · `bfd9a7a`
+
+El mismo comando de la entrada 15 (Haiku 5.5, `dataset_v1`, `--shuffle 1`), con el mismo código de `bin/` y `assets/`; entre `4053dda` y `bfd9a7a` solo cambió `docs/`. Carpeta: `results/20261229-140406_bfd9a7a`.
+
+**Resultado:** 35 de 40 aciertos, igual que la primera réplica. 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Costo estimado 0,1917 USD (1.091.146 tokens de entrada y 165.262 de salida).
+
+| positivo | réplica 1 (`4053dda`) | réplica 2 (`bfd9a7a`) |
+|---|---|---|
+| seq_035 | SOBREVIVE | SOBREVIVE |
+| seq_019 | SOBREVIVE | SOBREVIVE |
+| seq_008 | SOBREVIVE | SOBREVIVE |
+| seq_038 | DESCARTADO | DESCARTADO |
+| seq_015 | DESCARTADO | DESCARTADO |
+| seq_020 | DESCARTADO | DESCARTADO |
+| seq_012 | SOBREVIVE | DESCARTADO |
+| seq_004 | SOBREVIVE | DESCARTADO |
+| seq_010 | DESCARTADO | SOBREVIVE |
+| seq_022 | DESCARTADO | SOBREVIVE |
+
+**Lo que muestra:** el total es el mismo en las dos réplicas (5 de 10), pero cuatro positivos cambian de veredicto entre corridas idénticas (`seq_012`, `seq_004`, `seq_010`, `seq_022`). Tres se encuentran siempre, tres nunca y cuatro dependen del muestreo.
+
+**Qué implica para las entradas anteriores:** el 6 de la entrada 13 (Critic v2, una sola corrida) y el 5 de las dos réplicas del v3 están dentro de este ruido. El pre-registro de la entrada 14 se refutó tal como estaba escrito (6 o menos), pero no hay evidencia de que el v3 sea peor ni mejor que el v2. Para compararlos haría falta lo mismo para el v2: réplicas con el código de `ee93a4c`.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
@@ -304,5 +329,6 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 - Haiku 5.5 sobre v1 con el Critic v3, con el mismo `--shuffle 1`, y comparar con la entrada 13 según el pre-registro de la entrada 14.
 - Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.
-- Réplicas de la misma configuración (la entrada 10 explica cómo medirlas).
+- Un conjunto nuevo generado con otra semilla para la evaluación final (entrada 15).
+- Réplicas del Critic v2 (código de `ee93a4c`) para compararlo con el v3 con el mismo ruido.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
