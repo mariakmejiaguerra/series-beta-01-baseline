@@ -214,6 +214,31 @@ El harness encontró el positivo (`seq_002`) y dejó sobrevivir a `seq_001` y `s
 
 ---
 
+## 13. Haiku 5.5 sobre v1, 40 secuencias · `ee93a4c`
+
+`HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json python bin/tui_harness.py --shuffle 1`, con `max_tokens` 8000. Duró 774 s, unos 19 s por secuencia.
+
+**Resultado:** las 40 secuencias llegaron a un veredicto, cero `INCOMPLETO` y cero sin leer.
+
+| método | aciertos | tp | fp | tn | fn |
+|---|---|---|---|---|---|
+| copias | 37/40 | 7 | 0 | 30 | 3 |
+| repetida | 39/40 | 10 | 1 | 29 | 0 |
+| siempre_no | 30/40 | 0 | 0 | 30 | 10 |
+| harness (Haiku 5.5) | 36/40 | 6 | 0 | 30 | 4 |
+
+Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos dos arrays de 4 copias (`seq_022`, `seq_038`) que `copias` no detecta. Descartó cuatro positivos: `seq_004`, `seq_015`, `seq_019` y `seq_020`. Por la regla fijada antes de correr, Haiku queda por debajo de la mejor regla (`repetida`, 39/40) y también por debajo de `copias`.
+
+**Costo y tarifa:** 965.396 tokens de entrada y 168.704 de salida, 0,1809 USD estimados. El saldo de la Console bajó de 4,15 a 3,97, es decir 0,18 USD. La tarifa de Haiku 5.5 queda confirmada contra un recibo.
+
+**Los tokens de entrada crecen con la corrida:** la primera secuencia usó 3.175 tokens de entrada y la última 44.315, porque el Explorer lee el cuaderno completo. La entrada es el 85 % de los tokens de la corrida. Con Haiku eso cuesta centavos; con los mismos tokens a la tarifa de Sonnet 5.5 serían unos 3,6 USD (1,93 de entrada y 1,69 de salida). Es una extrapolación: Sonnet no gastaría los mismos tokens. Es el argumento para limitar el cuaderno a las últimas entradas.
+
+**`max_tokens`:** 21 de 121 llamadas (17 %) generaron más de 2000 tokens, y el máximo fue 5.592. Con el tope anterior se habrían cortado. Las 121 llamadas empiezan con un bloque `thinking`.
+
+**Lo que no se sabe todavía:** por qué el Critic descartó los 4 positivos. El Explorer de `seq_019` vio el octámero 6 veces; el Critic parece haber discutido la composición de bases. Hay que leer el cuaderno de los cuatro antes de decir si el fallo es del prompt del Critic, de la capacidad de Haiku o de los datos. La regla fijada exige esa distinción antes de correr Sonnet.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
@@ -227,6 +252,8 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Repetir la corrida de prueba con `max_tokens` 8000 y, si los INCOMPLETO bajan, la campaña completa de Haiku 5.5 sobre v1 y v2, con la regla de arriba.
-- Contrastar la tarifa de Haiku 5.5 con el saldo de la Console tras la primera corrida real (la página oficial ya coincide con la tabla).
+- Leer el cuaderno de los 4 positivos descartados (`seq_004`, `seq_015`, `seq_019`, `seq_020`) y decidir si el fallo es del prompt, de la capacidad o de los datos.
+- Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.
+- Réplicas de la misma configuración (la entrada 10 explica cómo medirlas).
+- Decidir `NOTEBOOK_TAIL` con los datos de la entrada 13.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
