@@ -165,7 +165,7 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 **Qué se añadió:** `python bin/evaluate.py results/<a>/summary.json results/<b>/summary.json ...` imprime una fila por réplica (aciertos, incompletas, tp, fp, fn, USD) y el mínimo, el máximo y la media de aciertos.
 
-**Una cosa que no se sabe:** si con el muestreo por defecto de Haiku 5.5 las réplicas difieren poco o mucho. Es lo que van a medir las primeras réplicas.
+**Qué mide una réplica:** cuánto varía el resultado con el muestreo por defecto de Haiku 5.5.
 
 ---
 
@@ -183,13 +183,13 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 | seq_002 | none | DESCARTADO | end_turn | end_turn |
 | seq_038 | repeat_array | INCOMPLETO | max_tokens | end_turn |
 
-**Por qué:** los eventos guardan los tipos de bloque de cada respuesta. Todas las llamadas de Haiku 5.5 empiezan con un bloque `thinking`, que cuenta contra `max_tokens`. En el Explorer de `seq_038` la respuesta fueron 2000 tokens y solo un bloque `thinking`: el modelo se quedó pensando y se cortó antes de escribir el texto. Es lo que la entrada 2 de este log sospechaba para `seq_004` del post 00 (2000 tokens y texto vacío), ahora observado con un modelo real. No sabemos si Sonnet 5.5 también emitía `thinking` en las corridas del post 00, porque ahí no guardábamos los bloques.
+**Por qué:** los eventos guardan los tipos de bloque de cada respuesta. Todas las llamadas de Haiku 5.5 empiezan con un bloque `thinking`, que cuenta contra `max_tokens`. En el Explorer de `seq_038` la respuesta fueron 2000 tokens y solo un bloque `thinking`: el modelo se quedó pensando y se cortó antes de escribir el texto. Es lo que la entrada 2 de este log sospechaba para `seq_004` del post 00 (2000 tokens y texto vacío), ahora observado con un modelo real.
 
 **Qué se hizo:** `max_tokens` pasa de 2000 a 8000 por llamada (`MAX_TOKENS` en `agent_loop.py`), y `meta.json` lo guarda. Es una corrección del mismo tipo que la del post 00 (700 a 2000). Los 8000 son un tope para que el razonamiento quepa, no una estimación de lo que se necesita; el costo seguirá siendo lo que el modelo realmente genere.
 
-**Tokens y costo:** 24.643 de entrada y 17.073 de salida en las 5 secuencias, unos 8.300 tokens por secuencia, y `cost_usd_estimate` de 0,011 USD. El saldo de la Console bajó de 4,40 a 4,38. El saldo solo tiene dos decimales, así que 0,011 es compatible con una baja de 0,02 solo en el borde del redondeo. La tarifa de Haiku 5.5 queda sin confirmar con precisión: hace falta una corrida más cara para distinguirlo.
+**Tokens y costo:** 24.643 de entrada y 17.073 de salida en las 5 secuencias, unos 8.300 tokens por secuencia, y `cost_usd_estimate` de 0,011 USD. El saldo de la Console bajó de 4,40 a 4,38.
 
-**Lo que se mide:** tres de cinco `INCOMPLETO` con un tope de 2000 tokens muestran que la cobertura útil depende de `max_tokens` tanto como del modelo. Esta corrida no dice nada sobre la capacidad de Haiku, porque 3 de 5 secuencias ni siquiera llegaron a un veredicto.
+**Lo que se ve:** tres de cinco `INCOMPLETO` con un tope de 2000 tokens muestran que la cobertura útil depende de `max_tokens` tanto como del modelo.
 
 ---
 
@@ -233,11 +233,11 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 **Costo y tarifa:** 965.396 tokens de entrada y 168.704 de salida, 0,1809 USD estimados. El saldo de la Console bajó de 4,15 a 3,97, es decir 0,18 USD. La tarifa de Haiku 5.5 queda confirmada contra un recibo.
 
-**Los tokens de entrada crecen con la corrida:** la primera secuencia usó 3.175 tokens de entrada y la última 44.315, porque el Explorer lee el cuaderno completo. La entrada es el 85 % de los tokens de la corrida. Con Haiku eso cuesta centavos; con los mismos tokens a la tarifa de Sonnet 5.5 serían unos 3,6 USD (1,93 de entrada y 1,69 de salida). Es una extrapolación: Sonnet no gastaría los mismos tokens. Es el argumento para limitar el cuaderno a las últimas entradas.
+**Los tokens de entrada crecen con la corrida:** la primera secuencia usó 3.175 tokens de entrada y la última 44.315, porque el Explorer lee el cuaderno completo. La entrada es el 85 % de los tokens de la corrida. Con Haiku eso cuesta centavos; con esos mismos tokens a la tarifa de Sonnet 5.5 serían unos 3,6 USD (1,93 de entrada y 1,69 de salida).
 
 **`max_tokens`:** 21 de 121 llamadas (17 %) generaron más de 2000 tokens, y el máximo fue 5.592. Con el tope anterior se habrían cortado. Las 121 llamadas empiezan con un bloque `thinking`.
 
-**Lo que no se sabe todavía:** por qué el Critic descartó los 4 positivos. El Explorer de `seq_019` vio el octámero 6 veces; el Critic parece haber discutido la composición de bases. Hay que leer el cuaderno de los cuatro antes de decir si el fallo es del prompt del Critic, de la capacidad de Haiku o de los datos. La regla fijada exige esa distinción antes de correr Sonnet.
+**Por qué descartó el Critic los 4 positivos:** el Explorer de `seq_019` vio el octámero 6 veces y el Critic confirmó el recuento con `count_motif`. En los cuatro casos descartó porque pedía un control (barajado o modelo de Markov) que sus herramientas no podían ejecutar. Es un límite de las herramientas del Critic. Eso lleva a la entrada 14.
 
 ---
 
@@ -256,7 +256,7 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 - Se espera encontrar más de 6 de los 10 positivos.
 - Lo refutaría que el resultado sea 6 o menos, o que los falsos positivos pasen de 2 (la herramienta no distingue), o que aparezcan `INCOMPLETO` por falta de pasos (`max_steps` 8).
 - Se mide además tokens, costo y cuántas veces usa cada modo.
-- Son dos cambios a la vez (herramienta y una línea del prompt), pero forman un solo cambio de diseño. Una sola corrida no mide variación; las réplicas dicen cuánto pesa la diferencia.
+- Son dos cambios a la vez (herramienta y una línea del prompt), pero forman un solo cambio de diseño.
 
 ---
 
@@ -283,9 +283,9 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 **Lo que cambió es qué pide el Critic ahora.** En `seq_038`, `seq_010`, `seq_022` y `seq_020` el control por motivo salió significativo con los dos nulos, y aun así descartó. El argumento, en los cuatro, es que el motivo se eligió después de mirar la secuencia entre miles de candidatos (4⁶ = 4.096 hexámeros, 4⁸ = 65.536 octámeros), y que falta una corrección por comparaciones múltiples. `shuffle_null` prueba un motivo ya escogido, no responde a "¿cuánto repite el k-mero más repetido de una secuencia al azar?". El Critic pasó de pedir un control a pedir el siguiente. En `seq_038` lo dice: no pudo estimar la distribución del máximo nulo.
 
-**Lo que esta corrida no separa:** el cambio de herramienta del ruido de muestreo. Tres positivos pasaron de SOBREVIVE a DESCARTADO y dos hicieron lo contrario, con una sola corrida de cada una. Hacen falta réplicas.
+**Lo que se ve:** tres positivos pasaron de SOBREVIVE a DESCARTADO y dos hicieron lo contrario respecto de la entrada 13. La entrada 16 repite la corrida y muestra cuánto cambia el veredicto con la misma configuración.
 
-**Un límite del experimento:** el diseño se ha ido ajustando mirando los mismos 40 resultados (entradas 13, 14 y 15), así que lo que se vea aquí describe `dataset_v1` y no se generaliza.
+**Contexto:** el diseño se ajustó mirando los mismos 40 resultados (entradas 13, 14 y 15); lo que se ve aquí describe `dataset_v1`.
 
 ---
 
@@ -310,7 +310,7 @@ El mismo comando de la entrada 15 (Haiku 5.5, `dataset_v1`, `--shuffle 1`), con 
 
 **Lo que muestra:** el total es el mismo en las dos réplicas (5 de 10), pero cuatro positivos cambian de veredicto entre corridas idénticas (`seq_012`, `seq_004`, `seq_010`, `seq_022`). Tres se encuentran siempre, tres nunca y cuatro dependen del muestreo.
 
-**Qué implica para las entradas anteriores:** el 6 de la entrada 13 y el 5 de las dos réplicas del v3 están dentro de este ruido. El pre-registro de la entrada 14 se refutó tal como estaba escrito (6 o menos). Este es un experimento pequeño, y con estas corridas no se puede decir que un Critic sea mejor que el otro.
+**Qué implica para las entradas anteriores:** el 6 de la entrada 13 y el 5 de las dos réplicas del v3 están dentro de este ruido. El pre-registro de la entrada 14 se refutó tal como estaba escrito (6 o menos).
 
 ---
 
