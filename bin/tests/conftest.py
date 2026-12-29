@@ -15,7 +15,7 @@ def offline(monkeypatch):
     """Cada prueba usa el cliente falso y deja `results/` como lo encontró."""
     monkeypatch.setenv("ANTHROPIC_API_KEY", "clave-falsa")      # no se usa: el cliente es falso
     monkeypatch.setattr(mh, "Anthropic", fake.FakeAnthropic)
-    fake.MODE["critic"] = "normal"
+    fake.MODE.update(critic="normal", explorer="normal")
     before = set(RESULTS.iterdir()) if RESULTS.exists() else set()
     yield
     if RESULTS.exists():
@@ -27,9 +27,9 @@ def offline(monkeypatch):
 
 @pytest.fixture
 def campaign():
-    """campaign(critic_mode, temperature) corre las 5 secuencias y devuelve (run, summary)."""
-    def _campaign(critic_mode="normal", temperature=None):
-        fake.MODE["critic"] = critic_mode
+    """campaign(critic_mode, temperature, explorer_mode) corre las 5 secuencias y devuelve (run, summary)."""
+    def _campaign(critic_mode="normal", temperature=None, explorer_mode="normal"):
+        fake.MODE.update(critic=critic_mode, explorer=explorer_mode)
         fake.CALLS.clear()
         run = mh.start_run(temperature)
         for seq in mh.load_sequences():

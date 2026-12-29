@@ -16,7 +16,7 @@ from mini_harness import (MODEL, MAX_STEPS, load_sequences, start_run,
                           process_sequence, finish_run)
 
 STYLES = {"queued": "grey62", "exploring": "cyan", "criticizing": "yellow",
-          "SOBREVIVE": "bold green", "DESCARTADO": "bold red"}
+          "SOBREVIVE": "bold green", "DESCARTADO": "bold red", "INCOMPLETO": "bold magenta"}
 
 def short(t, n=200):
     t = " ".join(str(t).split())
@@ -27,11 +27,12 @@ def render(state, ui, started, meta):
     table.add_column("secuencia"); table.add_column("estado")
     for sid, st in state.items():
         table.add_row(sid, Text(st, style=STYLES[st]))
-    done = sum(s in ("SOBREVIVE", "DESCARTADO") for s in state.values())
+    done = sum(s in ("SOBREVIVE", "DESCARTADO", "INCOMPLETO") for s in state.values())
     surv = sum(s == "SOBREVIVE" for s in state.values())
+    inc = sum(s == "INCOMPLETO" for s in state.values())
     loop = f"{ui['agent'] or '-'} · paso {ui['step']}/{MAX_STEPS}"
     bar = (f" {meta['commit']} · {MODEL} · {done}/{len(state)} · {surv} sobreviven · "
-           f"{ui['tokens']:,} tok · {int(time.time() - started)}s")
+           f"{str(inc) + ' incompletas · ' if inc else ''}{ui['tokens']:,} tok · {int(time.time() - started)}s")
     return Group(
         Panel(table, title="mini harness", border_style="grey50"),
         Panel(Text("\n".join(ui["events"]) or "…"), title=f"loop · {loop}", border_style="grey50"),
@@ -66,7 +67,8 @@ def main():
         elif t == "tool_result":
             ui["events"].append(f"{tag} ← {short(e['result'], 40)}")
         elif t == "done":
-            ui["events"].append(f"{tag} ✓ terminó")
+            cut = e.get("stop_reason") not in (None, "end_turn")
+            ui["events"].append(f"{tag} ⚠ cortado ({e['stop_reason']})" if cut else f"{tag} ✓ terminó")
             ui["messages"].append(f"[{e['agent']} · {e['seq']}] {short(e['text'])}")
 
     with Live(get_renderable=lambda: render(state, ui, started, run["meta"]),
@@ -75,7 +77,8 @@ def main():
             process_sequence(seq, run, on_event=on_event)
         time.sleep(2)
     s = finish_run(run)
-    print(f"results/{run['id']}/ · sobrevivieron: {s['survivors'] or 'ninguna'}")
+    print(f"results/{run['id']}/ · sobrevivieron: {s['survivors'] or 'ninguna'}"
+          f" · incompletas: {s['incomplete'] or 'ninguna'}")
 
 if __name__ == "__main__":
     main()

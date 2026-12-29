@@ -7,6 +7,10 @@ Es determinista y deliberadamente tonto:
 Sirve para comprobar que las piezas del harness (el while, las herramientas,
 el cuaderno, los archivos de la corrida, el TUI) funcionan juntas.
 
+MODE["explorer"]:
+  "normal"   -> el Explorer termina su respuesta
+  "truncate" -> la respuesta del Explorer se corta por max_tokens
+
 MODE["critic"]:
   "normal"   -> el Critic termina con un veredicto
   "truncate" -> la respuesta final del Critic se corta por max_tokens (sin veredicto)
@@ -17,7 +21,7 @@ import re
 import time
 from types import SimpleNamespace as NS
 
-MODE = {"critic": "normal"}
+MODE = {"critic": "normal", "explorer": "normal"}
 DELAY = 0.0         # segundos de pausa por llamada (para que un demo se vea en movimiento)
 CALLS = []          # cada llamada al "modelo": rol, prompt, max_tokens, temperature
 
@@ -55,6 +59,8 @@ class _Messages:
 
         if not tools:                                        # --- Explorer
             dna = re.search(r"Secuencia a examinar \(id=[^)]*\):\n([ACGT]+)", prompt).group(1)
+            if MODE["explorer"] == "truncate":
+                return _text("Veo una repetición que parece relevante porque se rep", stop="max_tokens")
             motif = _repeated_6mer(dna)
             return _text(f"Veo una repetición. MOTIVO={motif}" if motif
                          else "No veo nada interesante.")

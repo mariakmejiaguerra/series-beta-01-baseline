@@ -31,7 +31,7 @@ def agent_loop(client, model, system, user, tools=None, impls=None,
             text = "".join(b.text for b in resp.content if b.type == "text")
             emit({"type": "done", "step": step, "text": text,
                   "stop_reason": resp.stop_reason})
-            return {"text": text, "steps": step, "stopped": "end_turn",
+            return {"text": text, "steps": step, "stopped": resp.stop_reason,
                     "tokens_in": tok_in, "tokens_out": tok_out}
 
         results = []

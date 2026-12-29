@@ -118,14 +118,17 @@ def process_sequence(seq, run, on_event=None):
                     tools=CRITIC_TOOLS, impls=CRITIC_IMPLS,
                     max_steps=MAX_STEPS, temperature=T, on_event=emit("critic"))
 
-    status = verdict(cr["text"])
+    # Un corte (max_tokens) o un bucle (max_steps) no es un veredicto: la secuencia queda INCOMPLETO
+    complete = ex["stopped"] == "end_turn" and cr["stopped"] == "end_turn"
+    status = verdict(cr["text"]) if complete else "INCOMPLETO"
+    why = "" if complete else f" (explorer: {ex['stopped']}, critic: {cr['stopped']})"
     write_notebook(run, f"## {seq['id']}\n**Explorer:** {ex['text']}\n\n"
-                        f"**Critic:** {cr['text']}\n\n**Estado final:** {status}")
+                        f"**Critic:** {cr['text']}\n\n**Estado final:** {status}{why}")
     log.close()
     res = {"id": seq["id"], "status": status, "truth": seq.get("truth"),
            "tokens_in": ex["tokens_in"] + cr["tokens_in"],
            "tokens_out": ex["tokens_out"] + cr["tokens_out"],
-           "critic_stopped": cr["stopped"]}
+           "explorer_stopped": ex["stopped"], "critic_stopped": cr["stopped"]}
     run["results"].append(res)
     notify({"type": "stage", "stage": status, "seq": seq["id"]})
     return res
@@ -134,6 +137,7 @@ def finish_run(run):
     r = run["results"]
     summary = {**run["meta"], "results": r,
                "survivors": [x["id"] for x in r if x["status"] == "SOBREVIVE"],
+               "incomplete": [x["id"] for x in r if x["status"] == "INCOMPLETO"],
                "tokens_in": sum(x["tokens_in"] for x in r),
                "tokens_out": sum(x["tokens_out"] for x in r)}
     (run["dir"] / "summary.json").write_text(json.dumps(summary, indent=2))
@@ -153,7 +157,7 @@ def main():
         res = process_sequence(seq, run, on_event=show)
         print(f"{res['id']}: {res['status']} (verdad: {res['truth']})")
     s = finish_run(run)
-    print(f"\nSobrevivieron: {s['survivors'] or 'ninguna'} · "
+    print(f"\nSobrevivieron: {s['survivors'] or 'ninguna'} · incompletas: {s['incomplete'] or 'ninguna'} · "
           f"{s['tokens_in'] + s['tokens_out']:,} tokens · results/{run['id']}/")
 
 if __name__ == "__main__":

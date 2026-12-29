@@ -127,19 +127,38 @@ def test_runs_in_the_same_second_do_not_collide(monkeypatch):
     assert first["dir"] != second["dir"] and first["dir"].is_dir() and second["dir"].is_dir()
 
 
-# 7. Limitaciones conocidas: estas pruebas fijan el comportamiento actual y cambian cuando se corrige
-@pytest.mark.known_limitation
-def test_limitation_truncated_critic_discards_a_real_pattern_without_a_trace(campaign):
+# 7. Un corte o un bucle no es un veredicto: la secuencia queda INCOMPLETO
+def test_truncated_critic_leaves_the_sequence_incomplete(campaign):
     _, summary = campaign("truncate")
     r = by_id(summary, "seq_002")
-    assert r["status"] == "DESCARTADO" and r["critic_stopped"] == "end_turn"
+    assert r["status"] == "INCOMPLETO" and r["critic_stopped"] == "max_tokens"
 
 
-@pytest.mark.known_limitation
-def test_limitation_critic_that_exhausts_max_steps_counts_as_discarded(campaign):
+def test_critic_that_exhausts_max_steps_leaves_the_sequence_incomplete(campaign):
     _, summary = campaign("loop")
     r = by_id(summary, "seq_002")
-    assert r["status"] == "DESCARTADO" and r["critic_stopped"] == "max_steps"
+    assert r["status"] == "INCOMPLETO" and r["critic_stopped"] == "max_steps"
+
+
+def test_truncated_explorer_leaves_the_sequence_incomplete(campaign):
+    _, summary = campaign(explorer_mode="truncate")
+    assert all(r["status"] == "INCOMPLETO" and r["explorer_stopped"] == "max_tokens"
+               for r in summary["results"])
+
+
+def test_incomplete_sequences_never_count_as_survivors(campaign):
+    _, summary = campaign("truncate")
+    assert summary["survivors"] == [] and "seq_002" in summary["incomplete"]
+
+
+def test_notebook_says_why_a_sequence_is_incomplete(campaign):
+    run, _ = campaign("truncate")
+    assert "INCOMPLETO (explorer: end_turn, critic: max_tokens)" in (run["dir"] / "notebook.md").read_text()
+
+
+def test_a_normal_campaign_has_no_incomplete_sequences(campaign):
+    _, summary = campaign()
+    assert summary["incomplete"] == []
 
 
 # 8. TUI
@@ -147,13 +166,13 @@ def test_render_paints_sequences_states_tokens_and_commit():
     pytest.importorskip("rich")
     from rich.console import Console
     import tui_harness
-    state = {"seq_001": "SOBREVIVE", "seq_002": "criticizing", "seq_003": "queued"}
+    state = {"seq_001": "SOBREVIVE", "seq_002": "criticizing", "seq_003": "queued", "seq_004": "INCOMPLETO"}
     ui = {"events": deque(["C → modelo (paso 1)"]), "messages": deque(["[critic · seq_001] ok"]),
           "step": 1, "agent": "critic", "tokens": 1234}
     console = Console(width=100, record=True, force_terminal=False, file=io.StringIO())
     console.print(tui_harness.render(state, ui, time.time(), {"commit": "abc1234"}))
     text = console.export_text()
-    assert all(t in text for t in ("seq_001", "SOBREVIVE", "criticizing", "queued", "1,234 tok", "abc1234"))
+    assert all(t in text for t in ("seq_001", "SOBREVIVE", "criticizing", "queued", "INCOMPLETO", "1 incompletas", "1,234 tok", "abc1234"))
 
 
 def test_tui_main_runs_from_start_to_finish(monkeypatch):
