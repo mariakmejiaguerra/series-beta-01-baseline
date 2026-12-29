@@ -13,31 +13,13 @@ Minimo ejemplo.
 | Línea base | `bin/baseline.py` | tres reglas sin IA contra las que se compara el harness (ver [Línea base](#línea-base)) |
 | Evaluación | `bin/evaluate.py` | compara reglas y corridas con `truth`; las `INCOMPLETO` se informan aparte |
 
-## Glosario
-
-Los términos son los del [preprint de Anthropic](#inspiración), donde una campaña es una ejecución completa del harness.
-
-| Término | Significa | En el código |
-|---|---|---|
-| Paso | una llamada al modelo y las herramientas que pida | una vuelta del `while` en `agent_loop` |
-| Agente | un `while` de hasta `max_steps` pasos con un rol (Explorer o Critic) | `agent_loop` |
-| Tarea | analizar una secuencia con un Explorer y luego un Critic | `process_sequence` |
-| Corrida | una ejecución del harness; deja una carpeta con `meta.json`, `events.jsonl`, `notebook.md` y `summary.json` | `start_run`, `results/<corrida>/` |
-| Campaña | todas las tareas de una corrida sobre un conjunto de datos | `run_campaign` |
-| Réplica | la misma campaña (modelo, datos, `--shuffle`, prompts) lanzada otra vez; el muestreo no se puede fijar, así que cada réplica es independiente | `evaluate.py` con varios `summary.json` |
-| Veredicto | `SOBREVIVE` o `DESCARTADO`, según la última palabra del Critic | `verdict()` |
-| `INCOMPLETO` | el Explorer o el Critic no terminó con `end_turn` (corte por `max_tokens` o bucle por `max_steps`); no es acierto ni error | `process_sequence` |
-| Sin leer | secuencia que el presupuesto de tokens dejó sin procesar | `unread` en `coverage` |
-| Cobertura | qué se leyó, qué no y cuántos patrones reales se perdieron por cada causa | `coverage` en `summary.json` |
-| Línea base | reglas sin IA que se miden sobre los mismos datos | `baseline.py` |
-
 ## Diagramas
 
 Arquitectura del harness y de la línea base:
 
 ![Arquitectura](docs/figures/arquitectura_series_beta_01_es.svg)
 
-Cuadrícula del experimento (lo punteado está por correr):
+Cuadrícula del experimento:
 
 ![Experimento](docs/figures/experimento_series_beta_01_es.svg)
 
@@ -74,13 +56,19 @@ La bitácora tiene cada corrida con sus números ([`docs/log.md`](docs/log.md));
 ![Haiku 5.5 sobre dataset_v1](docs/figures/haiku-v1.gif)
 
 ## Correr
+
 Asumimos que ya leíste [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while) y tienes el entorno `series-beta`. Este post añade dependencias, así que primero actualízalo:
-```
+
+```bash
 conda env update -f bin/environment.yaml --prune && conda activate series-beta
 ant auth login                 # inicia sesión; o: export ANTHROPIC_API_KEY=... (ver .env.example)
 python bin/tui_harness.py      # o: python bin/mini_harness.py
 ```
-Cada corrida crea `results/<fecha>_<hash>/` con `meta.json`, `events.jsonl`, `notebook.md`, `summary.json`.
+
+Cada corrida crea `results/<fecha>_<hash>/` con `meta.json`, `events.jsonl`, `notebook.md` y `summary.json`.
+
+### Opciones
+
 Con el conjunto de 40 secuencias, otro modelo y un tope de gasto:
 
 ```bash
@@ -88,23 +76,48 @@ HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json \
   python bin/tui_harness.py --shuffle 1 --budget-tokens 200000
 ```
 
+- `HARNESS_MODEL`: el modelo (por defecto `claude-sonnet-5-5`); queda registrado en `meta.json`.
+- `HARNESS_DATA`: el conjunto de secuencias (`data/dataset_v1.json`, `data/dataset_v2.json` o el toy por defecto).
 - `--budget-tokens T`: deja de empezar secuencias al pasar T tokens; las que no se alcanzan quedan `sin leer`. La última puede pasarse del tope.
 - `--shuffle SEED`: orden aleatorio reproducible. `--n N`: muestra de N secuencias.
 
-Para compararla con la línea base: `python bin/evaluate.py results/<corrida>/summary.json` (incluye la cobertura de la corrida).
+El harness no envía `temperature` ni otros parámetros de muestreo, porque Haiku 5.5 puede rechazarlos.
 
-Para medir cuánto varía la misma configuración, corre el comando varias veces y pasa todas las corridas: `python bin/evaluate.py results/*/summary.json`. El harness no envía `temperature` ni otros parámetros de muestreo, porque Haiku 5.5 puede rechazarlos.
-El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS_MODEL` (queda registrado en `meta.json`).
+### Evaluar
+
+- Una corrida contra la línea base: `python bin/evaluate.py results/<corrida>/summary.json` (incluye la cobertura).
+- Réplicas de la misma configuración: corre el comando varias veces y pasa todas las corridas, `python bin/evaluate.py results/*/summary.json`.
 
 ### ¿Sin API key?
+
 - Sin clave, con `ant auth login`, o con una clave de API: [`docs/api-key.md`](docs/api-key.md). Los créditos de la Console hacen falta en ambos casos.
 - Para probar todo sin API ni costo: `pytest` (un cliente falso hace de modelo y comprueba que las piezas funcionan juntas; también desde el panel de pruebas de VSCode).
 - Para ver el TUI en movimiento sin API: `python bin/tests/demo_tui.py` (`--delay 2` imita la latencia del modelo real).
 
+## Glosario
+
+Los términos son los del [preprint de Anthropic](#inspiración), donde una campaña es una ejecución completa del harness.
+
+| Término | Significa | En el código |
+|---|---|---|
+| Paso | una llamada al modelo y las herramientas que pida | una vuelta del `while` en `agent_loop` |
+| Agente | un `while` de hasta `max_steps` pasos con un rol (Explorer o Critic) | `agent_loop` |
+| Tarea | analizar una secuencia con un Explorer y luego un Critic | `process_sequence` |
+| Corrida | una ejecución del harness; deja una carpeta con `meta.json`, `events.jsonl`, `notebook.md` y `summary.json` | `start_run`, `results/<corrida>/` |
+| Campaña | todas las tareas de una corrida sobre un conjunto de datos | `run_campaign` |
+| Réplica | la misma campaña (modelo, datos, `--shuffle`, prompts) lanzada otra vez; el muestreo no se puede fijar, así que cada réplica es independiente | `evaluate.py` con varios `summary.json` |
+| Veredicto | `SOBREVIVE` o `DESCARTADO`, según la última palabra del Critic | `verdict()` |
+| `INCOMPLETO` | el Explorer o el Critic no terminó con `end_turn` (corte por `max_tokens` o bucle por `max_steps`); no es acierto ni error | `process_sequence` |
+| Sin leer | secuencia que el presupuesto de tokens dejó sin procesar | `unread` en `coverage` |
+| Cobertura | qué se leyó, qué no y cuántos patrones reales se perdieron por cada causa | `coverage` en `summary.json` |
+| Línea base | reglas sin IA que se miden sobre los mismos datos | `baseline.py` |
+
 ## Bitácora
+
 Cada cambio de este post, con lo que había, lo que cambió y por qué, está en [`docs/log.md`](docs/log.md). El punto de partida y las tres corridas reales del post 00 están en [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while/blob/post-00/docs/log.md).
 
 ## Inspiración
+
 Un harness mínimo, en la línea de la arquitectura de agentes de:
 
 Yoon PH, Athukoralage JS, Ameisen E, et al. Autonomous AI agents discover reverse transcriptases with tandem repeat arrays. bioRxiv (2026). https://doi.org/10.64898/2026.10.05.755809
@@ -112,6 +125,7 @@ Yoon PH, Athukoralage JS, Ameisen E, et al. Autonomous AI agents discover revers
 Los `repeat_array` de `data/*.json` aluden a los arrays de repeticiones en tándem que describe el preprint de Yoon y colaboradores.
 
 ## Cómo se hizo
+
 Autoría y dirección: María Katherine Mejía Guerra. Definió la idea, la estructura del
 repo y el diseño del experimento, tomó las decisiones, escribió borradores del código.
 
