@@ -6,9 +6,10 @@ Positivo = "hay un patrón" (el equivalente a SOBREVIVE). Las reglas no ven `tru
 - repetida:  alguna subsecuencia de al menos MIN_REPEAT pb aparece dos veces sin solaparse.
 - siempre_no: nunca ve un patrón. Es la referencia mínima: con pocos positivos, acierta casi siempre.
 
-Los umbrales son parte de la regla, no se ajustan después de ver resultados:
-MIN_COPIES = 5 es el tamaño del array plantado; MIN_REPEAT = 8 deja fuera los 5-meros que el azar
-produce con facilidad en 50 pb.
+Los umbrales son parte de la regla, no se ajustan después de ver resultados. Se fijaron con el toy de
+5 secuencias, donde el array tiene 5 copias: MIN_COPIES = 5, y MIN_REPEAT = 8 deja fuera los 5-meros
+que el azar produce con facilidad en 50 pb. Los arrays de `make_dataset.py` tienen de 4 a 6 copias, así
+que `copias` no detecta los de 4: es una consecuencia de no reajustar el umbral.
 """
 from collections import Counter
 
