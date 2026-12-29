@@ -32,9 +32,7 @@ def campaign():
         fake.MODE.update(critic=critic_mode, explorer=explorer_mode)
         fake.CALLS.clear()
         run = mh.start_run(temperature)
-        for seq in mh.load_sequences():
-            mh.process_sequence(seq, run)
-        return run, mh.finish_run(run)
+        return run, mh.run_campaign(run, mh.load_sequences())
     return _campaign
 
 

@@ -82,3 +82,14 @@ def test_rules_are_measured_on_the_same_sequences_as_a_partial_run():
     rows = evaluate.report(seqs, partial)
     assert rows["copias"]["tp"] == 1 and sum(rows["copias"][k] for k in ("tp", "fp", "tn", "fn")) == 1
     assert rows["harness"]["tp"] == 1
+
+
+def test_evaluate_reports_the_coverage_of_a_run(tmp_path, monkeypatch, capsys, campaign):
+    import json
+    run = mh.start_run(None, budget_tokens=1)
+    summary = mh.run_campaign(run, mh.load_sequences(), budget_tokens=1)
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(summary))
+    monkeypatch.setattr("sys.argv", ["evaluate.py", str(path)])
+    evaluate.main()
+    assert "cobertura: 1/5 leídas · 4 sin leer (1 con el patrón real)" in capsys.readouterr().out

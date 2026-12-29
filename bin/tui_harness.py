@@ -1,6 +1,6 @@
 """
 Vista de terminal para mini_harness. SIN lógica propia: solo pinta eventos.
-Uso:  python bin/tui_harness.py [--temperature 0.0]
+Uso:  python bin/tui_harness.py [--shuffle SEED] [--n N] [--budget-tokens T] [--temperature X]
 """
 import argparse
 import time
@@ -12,11 +12,11 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from mini_harness import (MODEL, MAX_STEPS, load_sequences, start_run,
-                          process_sequence, finish_run)
+from mini_harness import (MODEL, MAX_STEPS, add_args, start_from_args, run_campaign,
+                          print_summary)
 
 STYLES = {"queued": "grey62", "exploring": "cyan", "criticizing": "yellow",
-          "SOBREVIVE": "bold green", "DESCARTADO": "bold red", "INCOMPLETO": "bold magenta"}
+          "SOBREVIVE": "bold green", "DESCARTADO": "bold red", "INCOMPLETO": "bold magenta", "unread": "grey50"}
 
 def short(t, n=200):
     t = " ".join(str(t).split())
@@ -42,11 +42,10 @@ def render(state, ui, started, meta):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--temperature", type=float, default=None)
-    args = ap.parse_args()
+    add_args(ap)
+    a = ap.parse_args()
 
-    seqs = load_sequences()
-    run = start_run(args.temperature)
+    run, seqs = start_from_args(a)
     state = {s["id"]: "queued" for s in seqs}
     ui = {"events": deque(maxlen=8), "messages": deque(maxlen=3),
           "step": 0, "agent": "", "tokens": 0}
@@ -73,12 +72,9 @@ def main():
 
     with Live(get_renderable=lambda: render(state, ui, started, run["meta"]),
               refresh_per_second=4):
-        for seq in seqs:
-            process_sequence(seq, run, on_event=on_event)
+        summary = run_campaign(run, seqs, a.budget_tokens, on_event=on_event)
         time.sleep(2)
-    s = finish_run(run)
-    print(f"results/{run['id']}/ · sobrevivieron: {s['survivors'] or 'ninguna'}"
-          f" · incompletas: {s['incomplete'] or 'ninguna'}")
+    print_summary(summary)
 
 if __name__ == "__main__":
     main()

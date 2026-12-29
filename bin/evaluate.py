@@ -74,6 +74,10 @@ def main():
     rows = report(sequences, summary)
     for name, c in rows.items():
         print(f"{name:<10} {c['aciertos']:<28} {c['tp']:>2} {c['fp']:>2} {c['tn']:>2} {c['fn']:>2}")
+    cov = (summary or {}).get("coverage")
+    if cov:
+        print(f"\ncobertura: {cov['read']}/{cov['selected']} leídas · {len(cov['unread'])} sin leer "
+              f"({len(cov['missed_unread'])} con el patrón real) · {len(cov['missed_incomplete'])} patrones en secuencias incompletas")
     cost = (summary or {}).get("cost_usd_estimate")
     if summary and cost is not None:
         right = rows["harness"]["tp"] + rows["harness"]["tn"]

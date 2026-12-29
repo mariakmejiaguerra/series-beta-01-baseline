@@ -182,7 +182,7 @@ def test_tui_main_runs_from_start_to_finish(monkeypatch):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         tui_harness.main()
-    assert "sobrevivieron" in out.getvalue()
+    assert "Leídas 5/5" in out.getvalue()
 
 
 # 9. Qué datos se usan
@@ -196,3 +196,67 @@ def test_harness_data_selects_the_sequences_and_meta_records_it(campaign, monkey
 def test_the_default_data_is_the_toy(campaign):
     run, summary = campaign()
     assert summary["data"] == "data/toy_sequences.json" and summary["n_sequences"] == 5
+
+
+# 10. Selección de secuencias, presupuesto de tokens y cobertura
+def _ids(seqs):
+    return [s["id"] for s in seqs]
+
+
+def test_select_keeps_the_order_without_shuffle():
+    seqs = mh.load_sequences()
+    assert _ids(mh.select_sequences(seqs)) == _ids(seqs)
+
+
+def test_shuffle_is_reproducible_and_depends_on_the_seed():
+    seqs = mh.load_sequences()
+    assert _ids(mh.select_sequences(seqs, shuffle=1)) == _ids(mh.select_sequences(seqs, shuffle=1))
+    assert _ids(mh.select_sequences(seqs, shuffle=1)) != _ids(mh.select_sequences(seqs, shuffle=2))
+
+
+def test_n_takes_a_sample_of_that_size():
+    assert len(mh.select_sequences(mh.load_sequences(), shuffle=3, n=2)) == 2
+
+
+def test_meta_records_the_selection_options_and_the_dataset_hash():
+    run = mh.start_run(None, shuffle=7, n=3, budget_tokens=900)
+    meta = run["meta"]
+    assert (meta["shuffle_seed"], meta["n"], meta["budget_tokens"]) == (7, 3, 900)
+    assert len(meta["dataset_sha"]) == 8
+
+
+def test_without_a_budget_everything_is_read(campaign):
+    _, summary = campaign()
+    c = summary["coverage"]
+    assert c["read"] == c["selected"] == 5 and c["unread"] == [] and c["tokens_over_budget"] == 0
+
+
+def test_the_budget_stops_the_run_and_leaves_the_rest_unread():
+    events = []
+    run = mh.start_run(None, budget_tokens=1)
+    summary = mh.run_campaign(run, mh.load_sequences(), budget_tokens=1, on_event=events.append)
+    c = summary["coverage"]
+    assert c["read"] == 1 and c["unread"] == ["seq_002", "seq_003", "seq_004", "seq_005"]
+    assert [e["seq"] for e in events if e.get("stage") == "unread"] == c["unread"]
+    assert c["tokens_over_budget"] == c["tokens_used"] - 1 > 0      # la última secuencia se pasa del tope
+
+
+def test_a_planted_pattern_left_unread_counts_as_missed_unread():
+    run = mh.start_run(None, budget_tokens=1)
+    c = mh.run_campaign(run, mh.load_sequences(), budget_tokens=1)["coverage"]
+    assert c["missed_unread"] == ["seq_002"] and c["found"] == []
+
+
+def test_coverage_tells_found_from_missed(campaign):
+    c = campaign()[1]["coverage"]
+    assert c["found"] == ["seq_002"] and c["missed_unread"] == c["missed_read"] == c["missed_incomplete"] == []
+
+
+def test_a_planted_pattern_in_a_cut_sequence_counts_as_missed_incomplete(campaign):
+    c = campaign("truncate")[1]["coverage"]
+    assert c["missed_incomplete"] == ["seq_002"] and c["found"] == []
+
+
+def test_false_positives_are_survivors_without_the_planted_array(campaign):
+    c = campaign()[1]["coverage"]
+    assert "seq_002" not in c["false_positives"]

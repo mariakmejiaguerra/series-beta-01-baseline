@@ -2,12 +2,14 @@
 MINI HARNESS: Gestiona tareas descompuestas, Explorer + Critic, cuaderno
 compartido y falsificación antes de reportar. Todo con un while (agent_loop.py).
 
-Uso:  python bin/mini_harness.py [--temperature 0.0]
+Uso:  python bin/mini_harness.py [--shuffle SEED] [--n N] [--budget-tokens T] [--temperature X]
 Credenciales: `ant auth login` o ANTHROPIC_API_KEY en el entorno (docs/api-key.md).
 """
 import argparse
+import hashlib
 import json
 import os
+import random
 import subprocess
 from datetime import datetime
 from importlib.metadata import version
@@ -31,6 +33,17 @@ def data_file():
 
 def load_sequences():
     return json.loads(data_file().read_text())
+
+def dataset_sha():
+    return hashlib.sha1(data_file().read_bytes()).hexdigest()[:8]
+
+def select_sequences(seqs, shuffle=None, n=None):
+    """Con shuffle el orden es aleatorio pero reproducible (semilla).
+    Con n además es una muestra al azar, como muestrear una base de datos."""
+    seqs = list(seqs)
+    if shuffle is not None:
+        random.Random(shuffle).shuffle(seqs)
+    return seqs[:n] if n else seqs
 
 def load_prompt(name):
     return (ROOT / "assets" / f"{name}.txt").read_text()
@@ -66,26 +79,27 @@ def commit_hash():
     except Exception:
         return "nogit"
 
-def start_run(temperature=None):
+def start_run(temperature=None, shuffle=None, n=None, budget_tokens=None):
     commit = commit_hash()
     base = f"{datetime.now():%Y%m%d-%H%M%S}_{commit}"
-    run_id, n = base, 1
+    run_id, attempt = base, 1
     while True:                                   # mkdir falla si la carpeta existe: nunca pisa otra corrida
         d = ROOT / "results" / run_id
         try:
             d.mkdir(parents=True)
             break
         except FileExistsError:
-            n += 1
-            run_id = f"{base}-{n}"
+            attempt += 1
+            run_id = f"{base}-{attempt}"
     meta = {"run_id": run_id, "commit": commit, "model": MODEL,
             "anthropic_version": version("anthropic"), "temperature": temperature,
             "max_steps": MAX_STEPS, "data": os.environ.get("HARNESS_DATA", DEFAULT_DATA),
-            "n_sequences": len(load_sequences()),
+            "dataset_sha": dataset_sha(), "n_sequences": len(load_sequences()),
+            "shuffle_seed": shuffle, "n": n, "budget_tokens": budget_tokens,
             "date": datetime.now().isoformat(timespec="seconds")}
     (d / "meta.json").write_text(json.dumps(meta, indent=2))
     return {"id": run_id, "dir": d, "meta": meta, "temperature": temperature,
-            "client": Anthropic(), "results": []}
+            "client": Anthropic(), "results": [], "queue": [], "truth": {}}
 
 def read_notebook(run):
     p = run["dir"] / "notebook.md"
@@ -143,10 +157,49 @@ def process_sequence(seq, run, on_event=None):
     notify({"type": "stage", "stage": status, "seq": seq["id"]})
     return res
 
-def finish_run(run):
+def tokens_used(run):
+    return sum(r["tokens_in"] + r["tokens_out"] for r in run["results"])
+
+def run_campaign(run, seqs, budget_tokens=None, on_event=None):
+    """Procesa en orden hasta agotar el presupuesto de tokens. Lo que no alcanza queda SIN LEER.
+    El presupuesto se revisa antes de empezar cada secuencia: la última puede pasarse de él."""
+    notify = on_event or (lambda e: None)
+    run["queue"] = [s["id"] for s in seqs]
+    run["truth"] = {s["id"]: s.get("truth") for s in seqs}
+    run["meta"]["order"] = run["queue"]
+    (run["dir"] / "meta.json").write_text(json.dumps(run["meta"], indent=2))
+    for i, seq in enumerate(seqs):
+        if budget_tokens and tokens_used(run) >= budget_tokens:
+            for rest in seqs[i:]:
+                notify({"type": "stage", "stage": "unread", "seq": rest["id"]})
+            break
+        process_sequence(seq, run, on_event=on_event)
+    return finish_run(run, budget_tokens)
+
+def finish_run(run, budget_tokens=None):
     r = run["results"]
-    summary = {**run["meta"], "results": r,
-               "survivors": [x["id"] for x in r if x["status"] == "SOBREVIVE"],
+    truth = run.get("truth", {})
+    queue = run.get("queue") or [x["id"] for x in r]
+    read = [x["id"] for x in r]
+    unread = [s for s in queue if s not in read]
+    status = {x["id"]: x["status"] for x in r}
+    planted = [s for s in queue if truth.get(s) == "repeat_array"]
+    surv = [x["id"] for x in r if x["status"] == "SOBREVIVE"]
+    used = tokens_used(run)
+    coverage = {
+        "selected": len(queue), "read": len(read), "unread": unread,
+        "unread_pct": round(100 * len(unread) / max(1, len(queue)), 1),
+        "planted_in_sample": planted,
+        "found": [s for s in planted if status.get(s) == "SOBREVIVE"],
+        "missed_unread": [s for s in planted if s in unread],
+        "missed_read": [s for s in planted if status.get(s) == "DESCARTADO"],
+        "missed_incomplete": [s for s in planted if status.get(s) == "INCOMPLETO"],
+        "false_positives": [s for s in surv if truth.get(s) != "repeat_array"],
+        "budget_tokens": budget_tokens, "tokens_used": used,
+        "tokens_over_budget": max(0, used - budget_tokens) if budget_tokens else 0,
+    }
+    summary = {**run["meta"], "coverage": coverage, "results": r,
+               "survivors": surv,
                "incomplete": [x["id"] for x in r if x["status"] == "INCOMPLETO"],
                "tokens_in": sum(x["tokens_in"] for x in r),
                "tokens_out": sum(x["tokens_out"] for x in r)}
@@ -154,22 +207,38 @@ def finish_run(run):
     (run["dir"] / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
 
+def add_args(ap):
+    ap.add_argument("--temperature", type=float, default=None)
+    ap.add_argument("--shuffle", type=int, default=None, metavar="SEED", help="orden aleatorio reproducible")
+    ap.add_argument("--n", type=int, default=None, help="muestra de N secuencias")
+    ap.add_argument("--budget-tokens", type=int, default=None,
+                    help="deja de leer al pasar este total; lo demás queda sin leer")
+
+def start_from_args(a):
+    run = start_run(a.temperature, a.shuffle, a.n, a.budget_tokens)
+    return run, select_sequences(load_sequences(), a.shuffle, a.n)
+
+def print_summary(s):
+    c = s["coverage"]
+    cost = f" · ~{s['cost_usd_estimate']:.2f} USD" if s.get("cost_usd_estimate") is not None else ""
+    print(f"\nLeídas {c['read']}/{c['selected']} · sin leer {len(c['unread'])} ({c['unread_pct']}%) · "
+          f"incompletas {len(s['incomplete'])} · {s['tokens_in'] + s['tokens_out']:,} tokens{cost}")
+    print(f"Patrones reales en la muestra: {len(c['planted_in_sample'])} · encontrados {len(c['found'])} · "
+          f"perdidos sin leer {len(c['missed_unread'])} · leídos pero descartados {len(c['missed_read'])} · "
+          f"incompletos {len(c['missed_incomplete'])} · falsos positivos {len(c['false_positives'])}")
+    print(f"results/{s['run_id']}/")
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--temperature", type=float, default=None)
-    args = ap.parse_args()
-    run = start_run(args.temperature)
+    add_args(ap)
+    a = ap.parse_args()
+    run, seqs = start_from_args(a)
 
     def show(e):
-        if e["type"] == "tool_call":
-            print(f"  [{e['agent']}] → {e['name']}")
+        if e["type"] == "stage" and e["stage"] in ("SOBREVIVE", "DESCARTADO", "INCOMPLETO"):
+            print(f"{e['seq']}: {e['stage']} (verdad: {run['truth'].get(e['seq'])})")
 
-    for seq in load_sequences():
-        res = process_sequence(seq, run, on_event=show)
-        print(f"{res['id']}: {res['status']} (verdad: {res['truth']})")
-    s = finish_run(run)
-    print(f"\nSobrevivieron: {s['survivors'] or 'ninguna'} · incompletas: {s['incomplete'] or 'ninguna'} · "
-          f"{s['tokens_in'] + s['tokens_out']:,} tokens · results/{run['id']}/")
+    print_summary(run_campaign(run, seqs, a.budget_tokens, on_event=show))
 
 if __name__ == "__main__":
     main()
