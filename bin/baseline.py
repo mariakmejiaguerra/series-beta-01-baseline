@@ -1,4 +1,4 @@
-"""Línea base sin IA: dos reglas fijas que miran la secuencia y dicen si hay un patrón.
+"""Línea base sin IA: tres reglas fijas que miran la secuencia y dicen si hay un patrón.
 
 Positivo = "hay un patrón" (el equivalente a SOBREVIVE). Las reglas no ven `truth`.
 

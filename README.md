@@ -10,7 +10,7 @@ Minimo ejemplo.
 | Memoria | `results/<run>/notebook.md` | cuaderno por corrida |
 | Datos | `data/toy_sequences.json` | patrón real (seq_002) y patrón por azar (seq_004); `truth` no se muestra a los agentes |
 | Vista | `bin/tui_harness.py` | solo pinta eventos |
-| Línea base | `bin/baseline.py` | reglas sin IA (copias, repetición más larga, siempre "no") |
+| Línea base | `bin/baseline.py` | tres reglas sin IA contra las que se compara el harness (ver [Línea base](#línea-base)) |
 | Evaluación | `bin/evaluate.py` | compara reglas y corridas con `truth`; las `INCOMPLETO` se informan aparte |
 
 ## Glosario
@@ -43,16 +43,28 @@ Cuadrícula del experimento (lo punteado está por correr):
 
 Versión en inglés: [arquitectura](docs/figures/architecture_series_beta_01_en.svg) · [experimento](docs/figures/experiment_series_beta_01_en.svg).
 
+## Línea base
+
+La línea base son tres reglas sin IA (`bin/baseline.py`). Cada una lee la secuencia y responde si hay un patrón; no ve `truth`. Responder "hay patrón" equivale a `SOBREVIVE` en el harness. Las reglas no cuestan nada y dan siempre la misma respuesta, así que el harness se compara contra ellas.
+
+| regla | qué hace | umbral |
+|---|---|---|
+| `copias` | hay patrón si algún k-mero (k de 6 a 11) aparece varias veces: detecta un array | 5 copias o más |
+| `repetida` | hay patrón si una subsecuencia aparece dos veces sin solaparse: detecta cualquier repetición exacta | 8 pb o más |
+| `siempre_no` | nunca ve patrón: con 10 positivos en 40 acierta 30, es el mínimo a superar | no tiene |
+
+Los umbrales se fijaron una vez con el toy de cinco secuencias (donde el array tiene 5 copias) y no se reajustaron con los conjuntos de 40. Por eso `copias` no detecta los 3 arrays de 4 copias.
+
 ## Qué pasó al correrlo
 
-Aciertos sobre 40 secuencias (10 positivos), con las reglas sin IA y con Haiku 5.5:
+Aciertos sobre 40 secuencias (10 positivos), con la línea base y con Haiku 5.5:
 
-| método | v1 `sin-repeticiones` | v2 `sin-array` | costo |
-|---|---|---|---|
-| `copias` | 37/40 | 37/40 | 0 |
-| `repetida` | 39/40 | 29/40 | 0 |
-| `siempre_no` | 30/40 | 30/40 | 0 |
-| Haiku 5.5, Critic con `shuffle_null` | 35/40 (dos réplicas) | 27/40 | 0,19 a 0,21 USD |
+| método | qué hace | v1 `sin-repeticiones` | v2 `sin-array` | costo |
+|---|---|---|---|---|
+| `copias` | busca un k-mero repetido 5 o más veces | 37/40 | 37/40 | 0 |
+| `repetida` | busca una repetición exacta de 8 pb o más | 39/40 | 29/40 | 0 |
+| `siempre_no` | responde siempre "no hay patrón" | 30/40 | 30/40 | 0 |
+| Haiku 5.5 | Explorer y Critic con `shuffle_null` | 35/40 (dos réplicas) | 27/40 | 0,19 a 0,21 USD |
 
 - Con el tope de `max_tokens` en 2000, 3 de 5 secuencias de Haiku quedaron `INCOMPLETO`: sus bloques `thinking` gastaban el presupuesto. Con 8000, ninguna de 40.
 - El Critic confirmaba los recuentos y descartaba por falta de un control. Con `shuffle_null` ese control existe y casi todos los positivos dan `p_value` 0,0002; el Critic pasó a pedir una corrección por comparaciones múltiples.
