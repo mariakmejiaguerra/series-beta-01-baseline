@@ -239,7 +239,7 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 ---
 
-## 14. Critic v3: una herramienta de falsificación · `HASH`
+## 14. Critic v3: una herramienta de falsificación · `52dc394`
 
 **Qué había:** la entrada 13 muestra que el Critic descartó 4 positivos (`seq_004`, `seq_015`, `seq_019`, `seq_020`) tras confirmar los recuentos con `count_motif`. En los cuatro pide un control (barajado o modelo de Markov) que sus herramientas no pueden ejecutar, y por ser escéptico por defecto responde `DESCARTADO`.
 
