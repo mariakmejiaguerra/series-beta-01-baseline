@@ -24,7 +24,7 @@ Los términos son los del [preprint de Anthropic](#inspiración), donde una camp
 | Tarea | analizar una secuencia con un Explorer y luego un Critic | `process_sequence` |
 | Corrida | una ejecución del harness; deja una carpeta con `meta.json`, `events.jsonl`, `notebook.md` y `summary.json` | `start_run`, `results/<corrida>/` |
 | Campaña | todas las tareas de una corrida sobre un conjunto de datos | `run_campaign` |
-| Réplica | la misma campaña (modelo, datos, `--shuffle`, prompts) lanzada otra vez; el muestreo no se puede fijar, así que son repeticiones independientes | `evaluate.py` con varios `summary.json` |
+| Réplica | la misma campaña (modelo, datos, `--shuffle`, prompts) lanzada otra vez; el muestreo no se puede fijar, así que cada réplica es independiente | `evaluate.py` con varios `summary.json` |
 | Veredicto | `SOBREVIVE` o `DESCARTADO`, según la última palabra del Critic | `verdict()` |
 | `INCOMPLETO` | el Explorer o el Critic no terminó con `end_turn` (corte por `max_tokens` o bucle por `max_steps`); no es acierto ni error | `process_sequence` |
 | Sin leer | secuencia que el presupuesto de tokens dejó sin procesar | `unread` en `coverage` |

@@ -95,7 +95,7 @@ def test_evaluate_reports_the_coverage_of_a_run(tmp_path, monkeypatch, capsys, c
     assert "cobertura: 1/5 leídas · 4 sin leer (1 con el patrón real)" in capsys.readouterr().out
 
 
-def test_evaluate_reports_the_spread_between_repetitions(tmp_path, monkeypatch, capsys, campaign):
+def test_evaluate_reports_the_spread_between_replicates(tmp_path, monkeypatch, capsys, campaign):
     import json
     paths = []
     for i in range(2):
@@ -106,5 +106,5 @@ def test_evaluate_reports_the_spread_between_repetitions(tmp_path, monkeypatch, 
     monkeypatch.setattr("sys.argv", ["evaluate.py", *paths])
     evaluate.main()
     out = capsys.readouterr().out
-    assert "2 repeticiones independientes" in out
+    assert "2 réplicas independientes" in out
     assert "mínimo" in out and "máximo" in out

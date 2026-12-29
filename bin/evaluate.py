@@ -3,7 +3,7 @@
 Uso:  python bin/evaluate.py                                   # reglas sobre el toy
       python bin/evaluate.py --data data/dataset_v2.json       # reglas sobre otro conjunto
       python bin/evaluate.py results/<corrida>/summary.json    # reglas y harness, sobre los datos de esa corrida
-      python bin/evaluate.py results/*/summary.json            # varias repeticiones de la misma configuración
+      python bin/evaluate.py results/*/summary.json            # varias réplicas de la misma configuración
 
 Positivo real = truth "repeat_array". Una secuencia INCOMPLETO del harness no se cuenta como acierto
 ni como error: se informa aparte.
@@ -60,8 +60,8 @@ def report(sequences: list, summary: dict | None = None) -> dict:
     return rows
 
 
-def repetitions(summaries: list, sequences: list) -> list:
-    """Una fila por repetición: aciertos, incompletas y costo. Mide cuánto varía la misma configuración."""
+def replicates(summaries: list, sequences: list) -> list:
+    """Una fila por réplica: aciertos, incompletas y costo. Mide cuánto varía la misma configuración."""
     truths = {s["id"]: s["truth"] for s in sequences}
     rows = []
     for sm in summaries:
@@ -72,8 +72,8 @@ def repetitions(summaries: list, sequences: list) -> list:
     return rows
 
 
-def print_repetitions(rows: list):
-    print(f"\n{len(rows)} repeticiones independientes (misma configuración)")
+def print_replicates(rows: list):
+    print(f"\n{len(rows)} réplicas independientes (misma configuración)")
     print(f"{'corrida':<22} aciertos  incompletas  tp fp fn  USD")
     for r in rows:
         usd = f"{r['costo']:.4f}" if r["costo"] is not None else "-"
@@ -103,7 +103,7 @@ def main():
         print(f"\ncobertura: {cov['read']}/{cov['selected']} leídas · {len(cov['unread'])} sin leer "
               f"({len(cov['missed_unread'])} con el patrón real) · {len(cov['missed_incomplete'])} patrones en secuencias incompletas")
     if len(all_summaries) > 1:
-        print_repetitions(repetitions(all_summaries, sequences))
+        print_replicates(replicates(all_summaries, sequences))
         return
     cost = (summary or {}).get("cost_usd_estimate")
     if summary and cost is not None:

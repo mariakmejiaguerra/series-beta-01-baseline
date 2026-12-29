@@ -155,17 +155,17 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ---
 
-## 10. Repeticiones y `--temperature` · `1b71a51`
+## 10. Réplicas y `--temperature` · `1b71a51`
 
 **Decisión:** se quita `--temperature`. El harness no envía ningún parámetro de muestreo y `meta.json` guarda `"sampling": "default"`.
 
 **Por qué:** las notas de versión de la API (7 de octubre de 2026) advierten que el código escrito para Haiku 4.5 puede romperse en Haiku 5.5, y que `temperature`, `top_p` y `top_k` pueden devolver un error 400. La primera corrida real va a ser con Haiku 5.5, así que la opción era un riesgo de gastar una corrida en un error. Para Sonnet 5.5 las mismas notas no listan este cambio. La página no menciona un parámetro `seed`.
 
-**Qué significa repetir:** la misma configuración (modelo, datos, `--shuffle`, prompts) se corre varias veces. Cada corrida es una repetición independiente; el modelo no puede fijarse, así que lo que varía entre ellas es la propia aleatoriedad del muestreo.
+**Qué es una réplica:** la misma configuración (modelo, datos, `--shuffle`, prompts) se corre varias veces. Cada corrida es una réplica independiente; el muestreo no puede fijarse, así que lo que varía entre réplicas es la propia aleatoriedad del modelo.
 
-**Qué se añadió:** `python bin/evaluate.py results/<a>/summary.json results/<b>/summary.json ...` imprime una fila por repetición (aciertos, incompletas, tp, fp, fn, USD) y el mínimo, el máximo y la media de aciertos.
+**Qué se añadió:** `python bin/evaluate.py results/<a>/summary.json results/<b>/summary.json ...` imprime una fila por réplica (aciertos, incompletas, tp, fp, fn, USD) y el mínimo, el máximo y la media de aciertos.
 
-**Una cosa que no se sabe:** si con el muestreo por defecto de Haiku 5.5 las repeticiones difieren poco o mucho. Es lo que van a medir las primeras repeticiones.
+**Una cosa que no se sabe:** si con el muestreo por defecto de Haiku 5.5 las réplicas difieren poco o mucho. Es lo que van a medir las primeras réplicas.
 
 ---
 
@@ -176,7 +176,7 @@ El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.
 - Si Haiku iguala a la mejor línea base, Sonnet no tiene margen y no se prueba. Queda como resultado.
 - Si Haiku queda por debajo, se mira por qué falla. Si es el prompt o los datos, Sonnet no lo arregla. Si es capacidad, se prueba Sonnet en un subconjunto pequeño.
 
-Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación entre repeticiones.
+Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación entre réplicas.
 
 ---
 
