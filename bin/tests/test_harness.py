@@ -108,9 +108,10 @@ def test_a_truncated_critic_leaves_max_tokens_in_the_events(campaign):
 
 
 # 5. La temperatura llega a la llamada
-def test_temperature_is_sent_in_every_call(campaign):
-    campaign(temperature=0.0)
-    assert {c["temperature"] for c in fake.CALLS} == {0.0}
+def test_no_sampling_parameter_is_ever_sent(campaign):
+    """Haiku 5.5 puede responder 400 a temperature/top_p/top_k: el harness no los envía."""
+    campaign()
+    assert fake.CALLS and {c["temperature"] for c in fake.CALLS} == {None}
 
 
 # 6. Dos corridas en el mismo segundo no chocan
@@ -123,7 +124,7 @@ def test_runs_in_the_same_second_do_not_collide(monkeypatch):
             return real_datetime(2026, 1, 1, 12, 0, 0)
 
     monkeypatch.setattr(mh, "datetime", FixedClock)
-    first, second = mh.start_run(None), mh.start_run(None)
+    first, second = mh.start_run(), mh.start_run()
     assert first["dir"] != second["dir"] and first["dir"].is_dir() and second["dir"].is_dir()
 
 
@@ -190,7 +191,7 @@ def test_tui_main_runs_from_start_to_finish(monkeypatch):
 def test_harness_data_selects_the_sequences_and_meta_records_it(campaign, monkeypatch):
     monkeypatch.setenv("HARNESS_DATA", "data/dataset_v1.json")
     assert len(mh.load_sequences()) == 40
-    run = mh.start_run(None)
+    run = mh.start_run()
     assert run["meta"]["data"] == "data/dataset_v1.json" and run["meta"]["n_sequences"] == 40
 
 
@@ -220,7 +221,7 @@ def test_n_takes_a_sample_of_that_size():
 
 
 def test_meta_records_the_selection_options_and_the_dataset_hash():
-    run = mh.start_run(None, shuffle=7, n=3, budget_tokens=900)
+    run = mh.start_run(shuffle=7, n=3, budget_tokens=900)
     meta = run["meta"]
     assert (meta["shuffle_seed"], meta["n"], meta["budget_tokens"]) == (7, 3, 900)
     assert len(meta["dataset_sha"]) == 8
@@ -234,7 +235,7 @@ def test_without_a_budget_everything_is_read(campaign):
 
 def test_the_budget_stops_the_run_and_leaves_the_rest_unread():
     events = []
-    run = mh.start_run(None, budget_tokens=1)
+    run = mh.start_run(budget_tokens=1)
     summary = mh.run_campaign(run, mh.load_sequences(), budget_tokens=1, on_event=events.append)
     c = summary["coverage"]
     assert c["read"] == 1 and c["unread"] == ["seq_002", "seq_003", "seq_004", "seq_005"]
@@ -243,7 +244,7 @@ def test_the_budget_stops_the_run_and_leaves_the_rest_unread():
 
 
 def test_a_planted_pattern_left_unread_counts_as_missed_unread():
-    run = mh.start_run(None, budget_tokens=1)
+    run = mh.start_run(budget_tokens=1)
     c = mh.run_campaign(run, mh.load_sequences(), budget_tokens=1)["coverage"]
     assert c["missed_unread"] == ["seq_002"] and c["found"] == []
 

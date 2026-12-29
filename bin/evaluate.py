@@ -3,6 +3,7 @@
 Uso:  python bin/evaluate.py                                   # reglas sobre el toy
       python bin/evaluate.py --data data/dataset_v2.json       # reglas sobre otro conjunto
       python bin/evaluate.py results/<corrida>/summary.json    # reglas y harness, sobre los datos de esa corrida
+      python bin/evaluate.py results/*/summary.json            # varias repeticiones de la misma configuración
 
 Positivo real = truth "repeat_array". Una secuencia INCOMPLETO del harness no se cuenta como acierto
 ni como error: se informa aparte.
@@ -59,12 +60,35 @@ def report(sequences: list, summary: dict | None = None) -> dict:
     return rows
 
 
+def repetitions(summaries: list, sequences: list) -> list:
+    """Una fila por repetición: aciertos, incompletas y costo. Mide cuánto varía la misma configuración."""
+    truths = {s["id"]: s["truth"] for s in sequences}
+    rows = []
+    for sm in summaries:
+        c = confusion(harness_predictions(sm), truths)
+        rows.append({"run": sm["run_id"], "aciertos": c["tp"] + c["tn"], "decididas": c["tp"] + c["fp"] + c["tn"] + c["fn"],
+                     "incompletas": c["sin_veredicto"], "tp": c["tp"], "fp": c["fp"], "fn": c["fn"],
+                     "costo": sm.get("cost_usd_estimate")})
+    return rows
+
+
+def print_repetitions(rows: list):
+    print(f"\n{len(rows)} repeticiones independientes (misma configuración)")
+    print(f"{'corrida':<22} aciertos  incompletas  tp fp fn  USD")
+    for r in rows:
+        usd = f"{r['costo']:.4f}" if r["costo"] is not None else "-"
+        print(f"{r['run']:<22} {r['aciertos']:>3}/{r['decididas']:<4} {r['incompletas']:>8}  {r['tp']:>4}{r['fp']:>3}{r['fn']:>3}  {usd}")
+    hits = [r["aciertos"] for r in rows]
+    print(f"aciertos: mínimo {min(hits)} · máximo {max(hits)} · media {sum(hits) / len(hits):.1f}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("summary", nargs="?", type=Path, help="summary.json de una corrida")
+    ap.add_argument("summaries", nargs="*", type=Path, help="summary.json de una o más corridas")
     ap.add_argument("--data", help="conjunto de secuencias (por defecto: el de la corrida, o el toy)")
     a = ap.parse_args()
-    summary = json.loads(a.summary.read_text()) if a.summary else None
+    all_summaries = [json.loads(p.read_text()) for p in a.summaries]
+    summary = all_summaries[0] if all_summaries else None
     data = a.data or (summary or {}).get("data") or "data/toy_sequences.json"
     path = Path(data) if Path(data).is_absolute() else ROOT / data
     sequences = json.loads(path.read_text())
@@ -78,6 +102,9 @@ def main():
     if cov:
         print(f"\ncobertura: {cov['read']}/{cov['selected']} leídas · {len(cov['unread'])} sin leer "
               f"({len(cov['missed_unread'])} con el patrón real) · {len(cov['missed_incomplete'])} patrones en secuencias incompletas")
+    if len(all_summaries) > 1:
+        print_repetitions(repetitions(all_summaries, sequences))
+        return
     cost = (summary or {}).get("cost_usd_estimate")
     if summary and cost is not None:
         right = rows["harness"]["tp"] + rows["harness"]["tn"]

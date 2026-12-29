@@ -27,11 +27,11 @@ def offline(monkeypatch):
 
 @pytest.fixture
 def campaign():
-    """campaign(critic_mode, temperature, explorer_mode) corre las 5 secuencias y devuelve (run, summary)."""
-    def _campaign(critic_mode="normal", temperature=None, explorer_mode="normal"):
+    """campaign(critic_mode, explorer_mode) corre las 5 secuencias y devuelve (run, summary)."""
+    def _campaign(critic_mode="normal", explorer_mode="normal"):
         fake.MODE.update(critic=critic_mode, explorer=explorer_mode)
         fake.CALLS.clear()
-        run = mh.start_run(temperature)
+        run = mh.start_run()
         return run, mh.run_campaign(run, mh.load_sequences())
     return _campaign
 

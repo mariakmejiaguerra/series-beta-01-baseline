@@ -1,6 +1,6 @@
 """
 Vista de terminal para mini_harness. SIN lógica propia: solo pinta eventos.
-Uso:  python bin/tui_harness.py [--shuffle SEED] [--n N] [--budget-tokens T] [--temperature X]
+Uso:  python bin/tui_harness.py [--shuffle SEED] [--n N] [--budget-tokens T]
 """
 import argparse
 import time

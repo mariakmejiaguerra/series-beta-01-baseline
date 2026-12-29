@@ -2,7 +2,7 @@
 
 
 def agent_loop(client, model, system, user, tools=None, impls=None,
-               max_steps=8, temperature=None, on_event=None):
+               max_steps=8, on_event=None):
     emit = on_event or (lambda e: None)
     impls = impls or {}
     messages = [{"role": "user", "content": user}]
@@ -15,8 +15,6 @@ def agent_loop(client, model, system, user, tools=None, impls=None,
         kwargs = dict(model=model, max_tokens=2000, system=system, messages=messages)
         if tools:
             kwargs["tools"] = tools
-        if temperature is not None:
-            kwargs["temperature"] = temperature
         resp = client.messages.create(**kwargs)
 
         tok_in += resp.usage.input_tokens

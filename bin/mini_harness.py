@@ -2,7 +2,7 @@
 MINI HARNESS: Gestiona tareas descompuestas, Explorer + Critic, cuaderno
 compartido y falsificación antes de reportar. Todo con un while (agent_loop.py).
 
-Uso:  python bin/mini_harness.py [--shuffle SEED] [--n N] [--budget-tokens T] [--temperature X]
+Uso:  python bin/mini_harness.py [--shuffle SEED] [--n N] [--budget-tokens T]
 Credenciales: `ant auth login` o ANTHROPIC_API_KEY en el entorno (docs/api-key.md).
 """
 import argparse
@@ -79,7 +79,7 @@ def commit_hash():
     except Exception:
         return "nogit"
 
-def start_run(temperature=None, shuffle=None, n=None, budget_tokens=None):
+def start_run(shuffle=None, n=None, budget_tokens=None):
     commit = commit_hash()
     base = f"{datetime.now():%Y%m%d-%H%M%S}_{commit}"
     run_id, attempt = base, 1
@@ -92,13 +92,13 @@ def start_run(temperature=None, shuffle=None, n=None, budget_tokens=None):
             attempt += 1
             run_id = f"{base}-{attempt}"
     meta = {"run_id": run_id, "commit": commit, "model": MODEL,
-            "anthropic_version": version("anthropic"), "temperature": temperature,
+            "anthropic_version": version("anthropic"), "sampling": "default",
             "max_steps": MAX_STEPS, "data": os.environ.get("HARNESS_DATA", DEFAULT_DATA),
             "dataset_sha": dataset_sha(), "n_sequences": len(load_sequences()),
             "shuffle_seed": shuffle, "n": n, "budget_tokens": budget_tokens,
             "date": datetime.now().isoformat(timespec="seconds")}
     (d / "meta.json").write_text(json.dumps(meta, indent=2))
-    return {"id": run_id, "dir": d, "meta": meta, "temperature": temperature,
+    return {"id": run_id, "dir": d, "meta": meta,
             "client": Anthropic(), "results": [], "queue": [], "truth": {}}
 
 def read_notebook(run):
@@ -127,20 +127,20 @@ def process_sequence(seq, run, on_event=None):
             notify(ev)
         return _e
 
-    client, T = run["client"], run["temperature"]
+    client = run["client"]
 
     notify({"type": "stage", "stage": "exploring", "seq": seq["id"]})
     ex = agent_loop(client, MODEL, "Eres un asistente de análisis de secuencias.",
                     load_prompt("explorer").format(notebook=read_notebook(run),
                                                    sequence_id=seq["id"], dna=seq["dna"]),
-                    max_steps=MAX_STEPS, temperature=T, on_event=emit("explorer"))
+                    max_steps=MAX_STEPS, on_event=emit("explorer"))
 
     notify({"type": "stage", "stage": "criticizing", "seq": seq["id"]})
     cr = agent_loop(client, MODEL, "Eres un revisor escéptico que usa herramientas.",
                     load_prompt("critic").format(sequence_id=seq["id"], dna=seq["dna"],
                                                  finding=ex["text"]),
                     tools=CRITIC_TOOLS, impls=CRITIC_IMPLS,
-                    max_steps=MAX_STEPS, temperature=T, on_event=emit("critic"))
+                    max_steps=MAX_STEPS, on_event=emit("critic"))
 
     # Un corte (max_tokens) o un bucle (max_steps) no es un veredicto: la secuencia queda INCOMPLETO
     complete = ex["stopped"] == "end_turn" and cr["stopped"] == "end_turn"
@@ -208,14 +208,13 @@ def finish_run(run, budget_tokens=None):
     return summary
 
 def add_args(ap):
-    ap.add_argument("--temperature", type=float, default=None)
     ap.add_argument("--shuffle", type=int, default=None, metavar="SEED", help="orden aleatorio reproducible")
     ap.add_argument("--n", type=int, default=None, help="muestra de N secuencias")
     ap.add_argument("--budget-tokens", type=int, default=None,
                     help="deja de leer al pasar este total; lo demás queda sin leer")
 
 def start_from_args(a):
-    run = start_run(a.temperature, a.shuffle, a.n, a.budget_tokens)
+    run = start_run(a.shuffle, a.n, a.budget_tokens)
     return run, select_sequences(load_sequences(), a.shuffle, a.n)
 
 def print_summary(s):
