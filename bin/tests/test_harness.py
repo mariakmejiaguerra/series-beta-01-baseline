@@ -87,6 +87,26 @@ def test_notebook_does_not_contain_the_truth_labels(campaign):
     assert "repeat_array" not in (run["dir"] / "notebook.md").read_text()
 
 
+# 4b. Cada respuesta deja su stop_reason y los tipos de bloque en events.jsonl
+def _token_events(run):
+    import json
+    lines = (run["dir"] / "events.jsonl").read_text().splitlines()
+    return [e for e in map(json.loads, lines) if e["type"] == "tokens"]
+
+
+def test_events_record_stop_reason_and_block_types(campaign):
+    run, _ = campaign()
+    events = _token_events(run)
+    assert events and all("stop_reason" in e and "blocks" in e for e in events)
+    assert {"tool_use", "end_turn"} <= {e["stop_reason"] for e in events}
+    assert ["tool_use"] in [e["blocks"] for e in events]
+
+
+def test_a_truncated_critic_leaves_max_tokens_in_the_events(campaign):
+    run, _ = campaign("truncate")
+    assert "max_tokens" in {e["stop_reason"] for e in _token_events(run) if e["agent"] == "critic"}
+
+
 # 5. La temperatura llega a la llamada
 def test_temperature_is_sent_in_every_call(campaign):
     campaign(temperature=0.0)

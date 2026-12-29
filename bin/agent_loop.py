@@ -22,12 +22,15 @@ def agent_loop(client, model, system, user, tools=None, impls=None,
         tok_in += resp.usage.input_tokens
         tok_out += resp.usage.output_tokens
         emit({"type": "tokens", "in": resp.usage.input_tokens,
-              "out": resp.usage.output_tokens})
+              "out": resp.usage.output_tokens,
+              "stop_reason": resp.stop_reason,                  # por qué paró el modelo, tal cual
+              "blocks": [blk.type for blk in resp.content]})    # en qué se gastaron los tokens
         messages.append({"role": "assistant", "content": resp.content})
 
         if resp.stop_reason != "tool_use":       # el modelo dijo "terminé"
             text = "".join(b.text for b in resp.content if b.type == "text")
-            emit({"type": "done", "step": step, "text": text})
+            emit({"type": "done", "step": step, "text": text,
+                  "stop_reason": resp.stop_reason})
             return {"text": text, "steps": step, "stopped": "end_turn",
                     "tokens_in": tok_in, "tokens_out": tok_out}
 
