@@ -22,7 +22,7 @@ El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS
 
 ### ¿Sin API key?
 - Sin clave, con `ant auth login`, o con una clave de API: [`docs/api-key.md`](docs/api-key.md). Los créditos de la Console hacen falta en ambos casos.
-- Para probar todo sin API ni costo: `python bin/tests/test_offline.py` (un cliente falso hace de modelo y comprueba que las piezas funcionan juntas).
+- Para probar todo sin API ni costo: `pytest` (un cliente falso hace de modelo y comprueba que las piezas funcionan juntas; también desde el panel de pruebas de VSCode).
 - Para ver el TUI en movimiento sin API: `python bin/tests/demo_tui.py` (`--delay 2` imita la latencia del modelo real).
 
 ## Qué pasó al correrlo

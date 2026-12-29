@@ -1,0 +1,146 @@
+"""Pruebas sin API: un cliente falso hace de modelo. Sin red, sin clave, sin costo.
+
+Uso:   pytest        (dentro del entorno: conda activate series-beta)
+       o el panel de pruebas de VSCode ("Configure Python Tests" > pytest).
+
+Qué comprueban: que las piezas del harness funcionan juntas. Para ver cómo razona el modelo
+real, corre el harness (ver docs/api-key.md).
+"""
+import contextlib
+import io
+import sys
+import time
+from collections import deque
+
+import pytest
+
+import fake_anthropic as fake
+import mini_harness as mh
+from conftest import by_id
+
+
+# 1. verdict(): solo cuenta la última palabra
+@pytest.mark.parametrize("text, want", [
+    ("... SOBREVIVE", "SOBREVIVE"), ("**SOBREVIVE**", "SOBREVIVE"),
+    ("SOBREVIVE.", "SOBREVIVE"), ("no sobrevive. DESCARTADO", "DESCARTADO"),
+    ("SOBREVIVE pero dudo", "DESCARTADO"), ("", "DESCARTADO"),
+])
+def test_verdict_only_counts_the_last_word(text, want):
+    assert mh.verdict(text) == want
+
+
+# 2. Herramientas del Critic
+def test_count_motif_counts_and_gives_positions():
+    assert mh.count_motif("ATTACAATTACAATTACA", "ATTACA") == '{"count": 3, "positions": [0, 6, 12]}'
+
+
+def test_check_alphabet_flags_invalid_characters():
+    assert '"valid": false' in mh.check_alphabet("ACGN-T")
+
+
+# 3. Campaña completa (modelo falso)
+def test_campaign_processes_five_sequences_with_valid_verdicts(campaign):
+    _, summary = campaign()
+    assert len(summary["results"]) == 5
+    assert all(r["status"] in ("SOBREVIVE", "DESCARTADO") for r in summary["results"])
+
+
+def test_real_pattern_survives_because_the_critic_verified_it(campaign):
+    _, summary = campaign()
+    assert by_id(summary, "seq_002")["status"] == "SOBREVIVE"
+
+
+def test_run_leaves_its_four_files(campaign):
+    run, _ = campaign()
+    assert sorted(p.name for p in run["dir"].iterdir()) == [
+        "events.jsonl", "meta.json", "notebook.md", "summary.json"]
+
+
+def test_notebook_has_one_entry_per_sequence(campaign):
+    run, _ = campaign()
+    assert (run["dir"] / "notebook.md").read_text().count("## seq_") == 5
+
+
+def test_events_log_tool_calls(campaign):
+    run, _ = campaign()
+    assert '"tool_call"' in (run["dir"] / "events.jsonl").read_text()
+
+
+def test_tokens_are_counted(campaign):
+    _, summary = campaign()
+    assert summary["tokens_in"] > 0 and summary["tokens_out"] > 0
+
+
+def test_meta_records_model_and_sdk_version(campaign):
+    _, summary = campaign()
+    assert summary["model"] and summary["anthropic_version"]
+
+
+# 4. Los agentes nunca ven la verdad
+def test_no_prompt_contains_the_truth_labels(campaign):
+    campaign()
+    assert not any(("repeat_array" in c["prompt"] or "chance_motif" in c["prompt"]) for c in fake.CALLS)
+
+
+def test_notebook_does_not_contain_the_truth_labels(campaign):
+    run, _ = campaign()
+    assert "repeat_array" not in (run["dir"] / "notebook.md").read_text()
+
+
+# 5. La temperatura llega a la llamada
+def test_temperature_is_sent_in_every_call(campaign):
+    campaign(temperature=0.0)
+    assert {c["temperature"] for c in fake.CALLS} == {0.0}
+
+
+# 6. Dos corridas en el mismo segundo no chocan
+def test_runs_in_the_same_second_do_not_collide(monkeypatch):
+    real_datetime = mh.datetime
+
+    class FixedClock(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_datetime(2026, 1, 1, 12, 0, 0)
+
+    monkeypatch.setattr(mh, "datetime", FixedClock)
+    first, second = mh.start_run(None), mh.start_run(None)
+    assert first["dir"] != second["dir"] and first["dir"].is_dir() and second["dir"].is_dir()
+
+
+# 7. Limitaciones conocidas: estas pruebas fijan el comportamiento actual y cambian cuando se corrige
+@pytest.mark.known_limitation
+def test_limitation_truncated_critic_discards_a_real_pattern_without_a_trace(campaign):
+    _, summary = campaign("truncate")
+    r = by_id(summary, "seq_002")
+    assert r["status"] == "DESCARTADO" and r["critic_stopped"] == "end_turn"
+
+
+@pytest.mark.known_limitation
+def test_limitation_critic_that_exhausts_max_steps_counts_as_discarded(campaign):
+    _, summary = campaign("loop")
+    r = by_id(summary, "seq_002")
+    assert r["status"] == "DESCARTADO" and r["critic_stopped"] == "max_steps"
+
+
+# 8. TUI
+def test_render_paints_sequences_states_tokens_and_commit():
+    pytest.importorskip("rich")
+    from rich.console import Console
+    import tui_harness
+    state = {"seq_001": "SOBREVIVE", "seq_002": "criticizing", "seq_003": "queued"}
+    ui = {"events": deque(["C → modelo (paso 1)"]), "messages": deque(["[critic · seq_001] ok"]),
+          "step": 1, "agent": "critic", "tokens": 1234}
+    console = Console(width=100, record=True, force_terminal=False, file=io.StringIO())
+    console.print(tui_harness.render(state, ui, time.time(), {"commit": "abc1234"}))
+    text = console.export_text()
+    assert all(t in text for t in ("seq_001", "SOBREVIVE", "criticizing", "queued", "1,234 tok", "abc1234"))
+
+
+def test_tui_main_runs_from_start_to_finish(monkeypatch):
+    pytest.importorskip("rich")
+    import tui_harness
+    monkeypatch.setattr(sys, "argv", ["tui_harness.py"])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        tui_harness.main()
+    assert "sobrevivieron" in out.getvalue()
