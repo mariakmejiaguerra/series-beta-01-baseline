@@ -325,9 +325,28 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ---
 
+## 17. Haiku 5.5 sobre v2 · `d30ed80`
+
+`HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v2.json python bin/tui_harness.py --shuffle 1`, con el Critic v3 (carpeta `docs/runs/20261229-145625_d30ed80`). Mismos positivos y misma muestra que v1; cambian los `none`, que ahora son ADN al azar sin el array plantado, y 10 de los 24 llevan una repetición exacta incidental de 8 a 14 pb.
+
+| método | aciertos v1 | aciertos v2 | tp | fp | tn | fn (v2) |
+|---|---|---|---|---|---|---|
+| copias | 37/40 | 37/40 | 7 | 0 | 30 | 3 |
+| repetida | 39/40 | 29/40 | 10 | 11 | 19 | 0 |
+| siempre_no | 30/40 | 30/40 | 0 | 0 | 30 | 10 |
+| harness (Haiku 5.5, Critic v3) | 35/40 (réplica 1) | 27/40 | 3 | 6 | 24 | 7 |
+
+**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`. Encontró 3 de 10 positivos (`seq_012`, `seq_035`, `seq_008`) y dejó sobrevivir a 6 `none`. Costo estimado 0,2059 USD (1.156.000 tokens de entrada y 180.501 de salida); `shuffle_null` se llamó 93 veces.
+
+**Los 6 falsos positivos son seis de los 10 `none` con repetición incidental** (`seq_006`, `seq_018`, `seq_023`, `seq_011`, `seq_013`, `seq_026`, con repeticiones de 10 a 14 pb). Ninguno de los 14 `none` sin repetición sobrevivió. En v1, donde los `none` no repiten ningún 6-mer, no hubo falsos positivos.
+
+**Lo que muestra la ambigüedad de `none`:** al pasar de v1 a v2, `repetida` baja 10 aciertos (39 a 29) y el harness baja 8 (35 a 27). Un `none` que contiene una repetición exacta es, para las dos, un patrón. `copias` no cambia (37 en ambas) porque pide 5 copias de un mismo k-mero. En v2 `copias` gana al harness por 10 aciertos sin costar nada.
+
+---
+
 ## Corridas guardadas
 
-Las carpetas de estas cinco corridas están en `docs/runs/` (`meta.json`, `events.jsonl`, `notebook.md`, `summary.json`). `python bin/evaluate.py docs/runs/<corrida>/summary.json` reproduce las tablas del log. El resto de `results/` queda fuera del repositorio.
+Las carpetas de estas seis corridas están en `docs/runs/` (`meta.json`, `events.jsonl`, `notebook.md`, `summary.json`). `python bin/evaluate.py docs/runs/<corrida>/summary.json` reproduce las tablas del log. El resto de `results/` queda fuera del repositorio.
 
 | entrada | corrida | modelo | datos |
 |---|---|---|---|
@@ -336,8 +355,8 @@ Las carpetas de estas cinco corridas están en `docs/runs/` (`meta.json`, `event
 | 13 | [`20261229-130807_ee93a4c`](runs/20261229-130807_ee93a4c) | Haiku 5.5, Critic v2 | `dataset_v1`, 40 secuencias |
 | 15 | [`20261229-133508_4053dda`](runs/20261229-133508_4053dda) | Haiku 5.5, Critic v3 | `dataset_v1`, 40 secuencias |
 | 16 | [`20261229-140406_bfd9a7a`](runs/20261229-140406_bfd9a7a) | Haiku 5.5, Critic v3 (réplica) | `dataset_v1`, 40 secuencias |
+| 17 | [`20261229-145625_d30ed80`](runs/20261229-145625_d30ed80) | Haiku 5.5, Critic v3 | `dataset_v2`, 40 secuencias |
 
 ## Pendiente
 
-- Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
