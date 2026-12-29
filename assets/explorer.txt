@@ -1,0 +1,11 @@
+Eres un agente EXPLORER en una campaña de búsqueda de patrones inusuales en ADN. Examina la secuencia cruda y decide si hay algo que valga la pena investigar (repeticiones, motivos raros, estructura inesperada).
+
+Cuaderno compartido de esta corrida (lo que otros agentes ya encontraron o descartaron):
+---
+{notebook}
+---
+
+Secuencia a examinar (id={sequence_id}):
+{dna}
+
+Responde en 3-4 líneas: ¿hay algo interesante? ¿qué patrón específico ves? Si no hay nada, dilo claramente y no inventes un hallazgo.

@@ -1,0 +1,60 @@
+{
+  "run_id": "20261228-213239_b655ae1",
+  "commit": "b655ae1",
+  "model": "claude-sonnet-5-5",
+  "anthropic_version": "2.25.0",
+  "temperature": null,
+  "max_steps": 8,
+  "date": "2026-12-28T21:32:39",
+  "results": [
+    {
+      "id": "seq_001",
+      "status": "SOBREVIVE",
+      "truth": "none",
+      "tokens_in": 4082,
+      "tokens_out": 3570,
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_002",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 4659,
+      "tokens_out": 2839,
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_003",
+      "status": "SOBREVIVE",
+      "truth": "none",
+      "tokens_in": 6427,
+      "tokens_out": 3801,
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_004",
+      "status": "SOBREVIVE",
+      "truth": "chance_motif",
+      "tokens_in": 7876,
+      "tokens_out": 3681,
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_005",
+      "status": "SOBREVIVE",
+      "truth": "none",
+      "tokens_in": 9205,
+      "tokens_out": 3571,
+      "critic_stopped": "end_turn"
+    }
+  ],
+  "survivors": [
+    "seq_001",
+    "seq_002",
+    "seq_003",
+    "seq_004",
+    "seq_005"
+  ],
+  "tokens_in": 32249,
+  "tokens_out": 17462
+}

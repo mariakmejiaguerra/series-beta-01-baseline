@@ -1,0 +1,9 @@
+name: series-beta
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - rich
+  - pip:
+      - anthropic==2.25.0

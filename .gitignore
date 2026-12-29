@@ -1,0 +1,7 @@
+results/
+.env
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+docs/figures/*.cast
