@@ -155,6 +155,20 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ---
 
+## 10. Repeticiones y `--temperature` · `1b71a51`
+
+**Decisión:** se quita `--temperature`. El harness no envía ningún parámetro de muestreo y `meta.json` guarda `"sampling": "default"`.
+
+**Por qué:** las notas de versión de la API (7 de octubre de 2026) advierten que el código escrito para Haiku 4.5 puede romperse en Haiku 5.5, y que `temperature`, `top_p` y `top_k` pueden devolver un error 400. La primera corrida real va a ser con Haiku 5.5, así que la opción era un riesgo de gastar una corrida en un error. Para Sonnet 5.5 las mismas notas no listan este cambio. La página no menciona un parámetro `seed`.
+
+**Qué significa repetir:** la misma configuración (modelo, datos, `--shuffle`, prompts) se corre varias veces. Cada corrida es una repetición independiente; el modelo no puede fijarse, así que lo que varía entre ellas es la propia aleatoriedad del muestreo.
+
+**Qué se añadió:** `python bin/evaluate.py results/<a>/summary.json results/<b>/summary.json ...` imprime una fila por repetición (aciertos, incompletas, tp, fp, fn, USD) y el mínimo, el máximo y la media de aciertos.
+
+**Una cosa que no se sabe:** si con el muestreo por defecto de Haiku 5.5 las repeticiones difieren poco o mucho. Es lo que van a medir las primeras repeticiones.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
@@ -168,7 +182,6 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Repeticiones de la misma configuración y decisión sobre `--temperature`.
 - Primera corrida real: Haiku 5.5 sobre v1 y v2, con la regla de arriba.
 - Verificar las tarifas de Haiku 5.5 contra la página oficial.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).

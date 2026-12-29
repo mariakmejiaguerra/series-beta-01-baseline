@@ -44,6 +44,8 @@ HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json \
 - `--shuffle SEED`: orden aleatorio reproducible. `--n N`: muestra de N secuencias.
 
 Para compararla con la línea base: `python bin/evaluate.py results/<corrida>/summary.json` (incluye la cobertura de la corrida).
+
+Para medir cuánto varía la misma configuración, corre el comando varias veces y pasa todas las corridas: `python bin/evaluate.py results/*/summary.json`. El harness no envía `temperature` ni otros parámetros de muestreo, porque Haiku 5.5 puede rechazarlos.
 El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS_MODEL` (queda registrado en `meta.json`).
 
 ### ¿Sin API key?
