@@ -260,6 +260,35 @@ Haiku no produjo falsos positivos y encontró 6 de los 10 positivos, entre ellos
 
 ---
 
+## 15. Resultado del Critic v3 · `4053dda`
+
+`HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json python bin/tui_harness.py --shuffle 1`, igual que la entrada 13 salvo el Critic.
+
+**Resultado:** 40 de 40 leídas, 0 `INCOMPLETO`, 0 falsos positivos y 5 de 10 positivos encontrados. Según el pre-registro de la entrada 14 (se refutaba con 6 o menos), la hipótesis queda refutada: la herramienta no subió los positivos encontrados, que bajaron de 6 a 5. Costo estimado 0,1932 USD (1.115.691 tokens de entrada y 163.272 de salida), frente a 0,1809 antes.
+
+| positivo | Critic v2 (entrada 13) | Critic v3 |
+|---|---|---|
+| seq_012 | SOBREVIVE | SOBREVIVE |
+| seq_035 | SOBREVIVE | SOBREVIVE |
+| seq_008 | SOBREVIVE | SOBREVIVE |
+| seq_038 | SOBREVIVE | DESCARTADO |
+| seq_010 | SOBREVIVE | DESCARTADO |
+| seq_022 | SOBREVIVE | DESCARTADO |
+| seq_019 | DESCARTADO | SOBREVIVE |
+| seq_004 | DESCARTADO | SOBREVIVE |
+| seq_015 | DESCARTADO | DESCARTADO |
+| seq_020 | DESCARTADO | DESCARTADO |
+
+**La herramienta se usó y funcionó como se diseñó.** 88 llamadas a `shuffle_null`: 45 en modo `composicion` y 43 en `markov1`, 87 de ellas con `n` = 5000, el máximo permitido. En 9 de los 10 positivos el `p_value` fue 0,0002, el mínimo posible con 5000 nulos, bajo los dos modos. La excepción es `seq_015`: 4 copias de un tetrámero (CCAC), con `p_value` 0,017 con barajado y 0,317 con Markov. Esa secuencia tiene evidencia débil de verdad.
+
+**Lo que cambió es qué pide el Critic ahora.** En `seq_038`, `seq_010`, `seq_022` y `seq_020` el control por motivo salió significativo con los dos nulos, y aun así descartó. El argumento, en los cuatro, es que el motivo se eligió después de mirar la secuencia entre miles de candidatos (4⁶ = 4.096 hexámeros, 4⁸ = 65.536 octámeros), y que falta una corrección por comparaciones múltiples. `shuffle_null` prueba un motivo ya escogido, no responde a "¿cuánto repite el k-mero más repetido de una secuencia al azar?". El Critic pasó de pedir un control a pedir el siguiente. En `seq_038` lo dice: no pudo estimar la distribución del máximo nulo.
+
+**Lo que esta corrida no separa:** el cambio de herramienta del ruido de muestreo. Tres positivos pasaron de SOBREVIVE a DESCARTADO y dos hicieron lo contrario, con una sola corrida de cada una. Hacen falta réplicas.
+
+**Un riesgo de método:** este diseño se ha ido ajustando mirando los mismos 40 resultados (entradas 13, 14 y 15). Una mejora ahora puede ser ajuste a `dataset_v1`. Antes de afirmar algo, se evaluará sobre un conjunto generado con otra semilla.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
