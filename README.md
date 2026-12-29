@@ -45,7 +45,21 @@ Versión en inglés: [arquitectura](docs/figures/architecture_series_beta_01_en.
 
 ## Qué pasó al correrlo
 
-Haiku 5.5 sobre las 40 secuencias de `dataset_v1`, con el Critic que solo cuenta motivos (774 s, 36 de 40 aciertos, 6 de 10 positivos encontrados). La placa muestra cada secuencia como una celda: `✔` sobrevive, `✘` descartado. Los detalles están en la [entrada 13 de la bitácora](docs/log.md).
+Aciertos sobre 40 secuencias (10 positivos), con las reglas sin IA y con Haiku 5.5:
+
+| método | v1 `sin-repeticiones` | v2 `sin-array` | costo |
+|---|---|---|---|
+| `copias` | 37/40 | 37/40 | 0 |
+| `repetida` | 39/40 | 29/40 | 0 |
+| `siempre_no` | 30/40 | 30/40 | 0 |
+| Haiku 5.5, Critic con `shuffle_null` | 35/40 (dos réplicas) | 27/40 | 0,19 a 0,21 USD |
+
+- Con el tope de `max_tokens` en 2000, 3 de 5 secuencias de Haiku quedaron `INCOMPLETO`: sus bloques `thinking` gastaban el presupuesto. Con 8000, ninguna de 40.
+- El Critic confirmaba los recuentos y descartaba por falta de un control. Con `shuffle_null` ese control existe y casi todos los positivos dan `p_value` 0,0002; el Critic pasó a pedir una corrección por comparaciones múltiples.
+- Entre dos corridas idénticas el total se mantuvo (5 de 10 positivos) y cuatro positivos cambiaron de veredicto.
+- En v2 los seis falsos positivos son `none` con una repetición exacta incidental: la ambigüedad de `none` medida.
+
+La bitácora tiene cada corrida con sus números ([`docs/log.md`](docs/log.md)); las carpetas están en [`docs/runs/`](docs/runs). La placa de la corrida de Haiku sobre `dataset_v1`, con el Critic que solo cuenta motivos:
 
 ![Haiku 5.5 sobre dataset_v1](docs/figures/haiku-v1.gif)
 

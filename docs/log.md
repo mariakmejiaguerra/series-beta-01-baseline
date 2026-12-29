@@ -356,6 +356,3 @@ Las carpetas de estas seis corridas están en `docs/runs/` (`meta.json`, `events
 | 15 | [`20261229-133508_4053dda`](runs/20261229-133508_4053dda) | Haiku 5.5, Critic v3 | `dataset_v1`, 40 secuencias |
 | 16 | [`20261229-140406_bfd9a7a`](runs/20261229-140406_bfd9a7a) | Haiku 5.5, Critic v3 (réplica) | `dataset_v1`, 40 secuencias |
 | 17 | [`20261229-145625_d30ed80`](runs/20261229-145625_d30ed80) | Haiku 5.5, Critic v3 | `dataset_v2`, 40 secuencias |
-
-## Pendiente
-
