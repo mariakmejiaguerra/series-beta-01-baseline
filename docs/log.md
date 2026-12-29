@@ -84,10 +84,66 @@ El repo parte del estado final del post 00 (`36dafc2`). Ese post dejó tres corr
 
 ---
 
+## 5. Dos definiciones de `none`, 40 secuencias · `2d08fcc`, `0f5a626`
+
+**Qué había:** un toy de 5 secuencias con un solo positivo. En el post 00, `seq_001` y `seq_003` estaban etiquetadas `none` y tenían repeticiones exactas, así que `none` quería decir "sin el array plantado", no "sin repeticiones".
+
+**Qué cambió:** `bin/make_dataset.py` genera 40 secuencias reproducibles (semilla fija): 10 `repeat_array` (4 a 6 copias de un motivo de 6 a 8 pb), 6 `chance_motif` (un 6-mer repetido dos veces) y 24 `none`. Hay dos versiones de `none`:
+
+- **v1, `sin-repeticiones`** (`data/dataset_v1.json`): ningún 6-mer aparece dos veces.
+- **v2, `sin-array`** (`data/dataset_v2.json`): secuencias aleatorias sin el array; la mitad lleva una repetición exacta incidental de 8 a 14 pb.
+
+Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y están en las mismas posiciones en las dos versiones. Solo cambian las `none`, así que cualquier diferencia entre v1 y v2 viene de esa definición.
+
+**Líneas base sobre los dos conjuntos** (aciertos de 40; 10 positivos):
+
+| Método | v1 | v2 |
+|---|---|---|
+| `copias` | 37/40 | 37/40 |
+| `repetida` | 39/40 | 29/40 |
+| `siempre_no` | 30/40 | 30/40 |
+
+**Observaciones:**
+
+1. `copias` da lo mismo en las dos versiones. Sus tres fallos son arrays de 4 copias (`seq_015`, `seq_022`, `seq_038`): el umbral de 5 se fijó con el toy, donde el array tiene 5 copias, y no se reajustó. Los arrays generados tienen 4 copias (3 casos), 5 (1) y 6 (6).
+2. `repetida` pasa de 39/40 a 29/40. Los 10 falsos positivos nuevos son secuencias `none` con repeticiones incidentales. Es la ambigüedad de `none` medida: una regla que detecta repeticiones acierta si `none` significa "sin repeticiones" y falla si significa "sin el array".
+3. `siempre_no` acierta el 75% porque el 25% de las secuencias son positivas.
+
+**Pendiente de esta parte:** el TUI pinta una fila por secuencia y no cabe con 40.
+
+---
+
+## 6. Elegir los datos con `HARNESS_DATA` · `34c4d4c`
+
+**Qué cambió:** `HARNESS_DATA` (ruta relativa al repo o absoluta) elige el conjunto de secuencias; sin ella se usa el toy de 5, que sigue siendo el de las pruebas. `meta.json` guarda `data` y `n_sequences`. `evaluate.py` lee el conjunto del `summary.json`, o recibe `--data`, y mide las reglas sobre las mismas secuencias que el harness procesó, para que una corrida parcial se compare de manera justa.
+
+---
+
+## 7. Costo estimado de cada corrida · `pricing.py`
+
+**Qué cambió:** `bin/pricing.py` guarda la tarifa por modelo (Sonnet 5.5: 2 y 10 USD por millón de tokens; Haiku 5.5: 0,10 y 0,50). `summary.json` añade `cost_usd_estimate`, y `evaluate.py` imprime el costo y el costo por acierto del harness. Las reglas cuestan 0.
+
+**Comprobación:** con las tarifas de Sonnet 5.5, la corrida 2 del post 00 (32.249 tokens de entrada y 17.462 de salida) da 0,24 USD, lo mismo que bajó el saldo de la Console.
+
+**Límites:** las tarifas vienen de páginas de terceros que citan la lista de precios de Anthropic. Las de Sonnet coinciden con tres recibos reales, y las de Haiku 5.5 no se han comprobado contra un recibo. Hay que verificarlas en la página oficial antes de publicar cifras.
+
+---
+
+## Regla para decidir el modelo (fijada antes de correr)
+
+El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
+
+- Si Haiku iguala a la mejor línea base, Sonnet no tiene margen y no se prueba. Queda como resultado.
+- Si Haiku queda por debajo, se mira por qué falla. Si es el prompt o los datos, Sonnet no lo arregla. Si es capacidad, se prueba Sonnet en un subconjunto pequeño.
+
+Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación entre repeticiones.
+
+---
+
 ## Pendiente
 
-- Datos: una versión donde `none` significa "sin repeticiones" y otra donde significa "sin el array plantado", con la línea base y el harness medidos en cada una.
-- Cobertura y presupuesto de tokens.
+- Cobertura y presupuesto de tokens, y un TUI que quepa con 40 secuencias.
 - Repeticiones de la misma configuración y decisión sobre `--temperature`.
-- Primera corrida real de este post.
+- Primera corrida real: Haiku 5.5 sobre v1 y v2, con la regla de arriba.
+- Verificar las tarifas de Haiku 5.5 contra la página oficial.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
