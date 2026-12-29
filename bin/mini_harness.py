@@ -21,8 +21,15 @@ MODEL = os.environ.get("HARNESS_MODEL", "claude-sonnet-5-5")
 MAX_STEPS = 8
 
 # ---------- datos y prompts viven fuera del código ----------
+DEFAULT_DATA = "data/toy_sequences.json"
+
+def data_file():
+    """Qué conjunto de secuencias se usa: HARNESS_DATA (ruta relativa al repo o absoluta) o el toy."""
+    path = Path(os.environ.get("HARNESS_DATA", DEFAULT_DATA))
+    return path if path.is_absolute() else ROOT / path
+
 def load_sequences():
-    return json.loads((ROOT / "data" / "toy_sequences.json").read_text())
+    return json.loads(data_file().read_text())
 
 def load_prompt(name):
     return (ROOT / "assets" / f"{name}.txt").read_text()
@@ -72,7 +79,9 @@ def start_run(temperature=None):
             run_id = f"{base}-{n}"
     meta = {"run_id": run_id, "commit": commit, "model": MODEL,
             "anthropic_version": version("anthropic"), "temperature": temperature,
-            "max_steps": MAX_STEPS, "date": datetime.now().isoformat(timespec="seconds")}
+            "max_steps": MAX_STEPS, "data": os.environ.get("HARNESS_DATA", DEFAULT_DATA),
+            "n_sequences": len(load_sequences()),
+            "date": datetime.now().isoformat(timespec="seconds")}
     (d / "meta.json").write_text(json.dumps(meta, indent=2))
     return {"id": run_id, "dir": d, "meta": meta, "temperature": temperature,
             "client": Anthropic(), "results": []}

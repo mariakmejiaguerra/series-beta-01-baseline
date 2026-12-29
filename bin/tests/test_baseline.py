@@ -63,3 +63,22 @@ def test_evaluate_script_prints_a_table(capsys, monkeypatch):
     evaluate.main()
     out = capsys.readouterr().out
     assert "copias" in out and "repetida" in out
+
+
+def test_evaluate_reads_the_data_named_in_the_summary(tmp_path, monkeypatch, capsys):
+    summary = {"data": "data/dataset_v2.json",
+               "results": [{"id": "seq_001", "status": "DESCARTADO"}]}
+    path = tmp_path / "summary.json"
+    path.write_text(__import__("json").dumps(summary))
+    monkeypatch.setattr("sys.argv", ["evaluate.py", str(path)])
+    evaluate.main()
+    out = capsys.readouterr().out
+    assert "data/dataset_v2.json · 1 de 40 secuencias evaluadas" in out
+
+
+def test_rules_are_measured_on_the_same_sequences_as_a_partial_run():
+    seqs = mh.load_sequences()
+    partial = {"results": [{"id": "seq_002", "status": "SOBREVIVE"}]}
+    rows = evaluate.report(seqs, partial)
+    assert rows["copias"]["tp"] == 1 and sum(rows["copias"][k] for k in ("tp", "fp", "tn", "fn")) == 1
+    assert rows["harness"]["tp"] == 1

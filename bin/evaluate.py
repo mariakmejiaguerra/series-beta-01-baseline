@@ -1,13 +1,14 @@
 """Compara contra `truth`: las reglas de la línea base y, si se da, una corrida del harness.
 
-Uso:  python bin/evaluate.py                                   # solo las reglas
-      python bin/evaluate.py results/<corrida>/summary.json    # reglas y harness
+Uso:  python bin/evaluate.py                                   # reglas sobre el toy
+      python bin/evaluate.py --data data/dataset_v2.json       # reglas sobre otro conjunto
+      python bin/evaluate.py results/<corrida>/summary.json    # reglas y harness, sobre los datos de esa corrida
 
 Positivo real = truth "repeat_array". Una secuencia INCOMPLETO del harness no se cuenta como acierto
 ni como error: se informa aparte.
 """
+import argparse
 import json
-import sys
 from pathlib import Path
 
 from baseline import RULES
@@ -48,6 +49,9 @@ def harness_predictions(summary: dict) -> dict:
 
 
 def report(sequences: list, summary: dict | None = None) -> dict:
+    if summary:                                  # las reglas se miden sobre las mismas secuencias que el harness
+        done = {r["id"] for r in summary["results"]}
+        sequences = [s for s in sequences if s["id"] in done]
     truths = {s["id"]: s["truth"] for s in sequences}
     rows = {name: confusion(rule_predictions(sequences, rule), truths) for name, rule in RULES.items()}
     if summary:
@@ -56,8 +60,16 @@ def report(sequences: list, summary: dict | None = None) -> dict:
 
 
 def main():
-    sequences = json.loads((ROOT / "data" / "toy_sequences.json").read_text())
-    summary = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 else None
+    ap = argparse.ArgumentParser()
+    ap.add_argument("summary", nargs="?", type=Path, help="summary.json de una corrida")
+    ap.add_argument("--data", help="conjunto de secuencias (por defecto: el de la corrida, o el toy)")
+    a = ap.parse_args()
+    summary = json.loads(a.summary.read_text()) if a.summary else None
+    data = a.data or (summary or {}).get("data") or "data/toy_sequences.json"
+    path = Path(data) if Path(data).is_absolute() else ROOT / data
+    sequences = json.loads(path.read_text())
+    n = len(summary["results"]) if summary else len(sequences)
+    print(f"datos: {data} · {n} de {len(sequences)} secuencias evaluadas")
     print(f"{'método':<10} {'aciertos':<28} tp fp tn fn")
     for name, c in report(sequences, summary).items():
         print(f"{name:<10} {c['aciertos']:<28} {c['tp']:>2} {c['fp']:>2} {c['tn']:>2} {c['fn']:>2}")

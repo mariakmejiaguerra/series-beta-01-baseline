@@ -183,3 +183,16 @@ def test_tui_main_runs_from_start_to_finish(monkeypatch):
     with contextlib.redirect_stdout(out):
         tui_harness.main()
     assert "sobrevivieron" in out.getvalue()
+
+
+# 9. Qué datos se usan
+def test_harness_data_selects_the_sequences_and_meta_records_it(campaign, monkeypatch):
+    monkeypatch.setenv("HARNESS_DATA", "data/dataset_v1.json")
+    assert len(mh.load_sequences()) == 40
+    run = mh.start_run(None)
+    assert run["meta"]["data"] == "data/dataset_v1.json" and run["meta"]["n_sequences"] == 40
+
+
+def test_the_default_data_is_the_toy(campaign):
+    run, summary = campaign()
+    assert summary["data"] == "data/toy_sequences.json" and summary["n_sequences"] == 5
