@@ -323,6 +323,8 @@ El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.
 
 Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación entre réplicas.
 
+**Resultado de la regla:** Haiku quedó por debajo de las líneas base y el fallo estaba en el diseño del Critic (herramientas), no en la capacidad del modelo (entradas 13 y 14). Sonnet 5.5 no se corrió sobre v1 ni v2.
+
 ---
 
 ## 17. Haiku 5.5 sobre v2 · `d30ed80`
