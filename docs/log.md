@@ -359,4 +359,3 @@ Las carpetas de estas seis corridas están en `docs/runs/` (`meta.json`, `events
 
 ## Pendiente
 
-- Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
