@@ -9,32 +9,40 @@ from collections import deque
 from rich.console import Group
 from rich.live import Live
 from rich.panel import Panel
-from rich.table import Table
 from rich.text import Text
 
 from mini_harness import (MODEL, MAX_STEPS, add_args, start_from_args, run_campaign,
                           print_summary)
 
-STYLES = {"queued": "grey62", "exploring": "cyan", "criticizing": "yellow",
-          "SOBREVIVE": "bold green", "DESCARTADO": "bold red", "INCOMPLETO": "bold magenta", "unread": "grey50"}
+GLYPH = {"queued": ("○", "grey62"), "exploring": ("●", "cyan"), "criticizing": ("●", "yellow"),
+         "SOBREVIVE": ("✔", "bold green"), "DESCARTADO": ("✘", "red"),
+         "INCOMPLETO": ("⚠", "bold magenta"), "unread": ("░", "grey50")}
+COLS = 10
 
 def short(t, n=200):
     t = " ".join(str(t).split())
     return t if len(t) <= n else t[:n - 1] + "…"
 
+def plate(state):
+    """Una celda por secuencia: se ve de un vistazo qué se leyó y qué no, con 5 o con 100."""
+    t = Text()
+    for i, st in enumerate(state.values()):
+        glyph, style = GLYPH[st]
+        t.append(glyph + " ", style=style)
+        if (i + 1) % COLS == 0:
+            t.append("\n")
+    return t
+
 def render(state, ui, started, meta):
-    table = Table(box=None, expand=True, padding=(0, 1))
-    table.add_column("secuencia"); table.add_column("estado")
-    for sid, st in state.items():
-        table.add_row(sid, Text(st, style=STYLES[st]))
-    done = sum(s in ("SOBREVIVE", "DESCARTADO", "INCOMPLETO") for s in state.values())
-    surv = sum(s == "SOBREVIVE" for s in state.values())
-    inc = sum(s == "INCOMPLETO" for s in state.values())
+    vals = list(state.values())
+    done = sum(s in ("SOBREVIVE", "DESCARTADO", "INCOMPLETO") for s in vals)
+    surv, inc, unread = vals.count("SOBREVIVE"), vals.count("INCOMPLETO"), vals.count("unread")
     loop = f"{ui['agent'] or '-'} · paso {ui['step']}/{MAX_STEPS}"
-    bar = (f" {meta['commit']} · {MODEL} · {done}/{len(state)} · {surv} sobreviven · "
-           f"{str(inc) + ' incompletas · ' if inc else ''}{ui['tokens']:,} tok · {int(time.time() - started)}s")
+    bar = (f" {meta['commit']} · {MODEL} · {done}/{len(vals)} · {surv}✔ · {inc}⚠ · {unread}░ · "
+           f"{ui['tokens']:,} tok · {int(time.time() - started)}s")
+    legend = Text("○ cola  ● leyendo  ✔ sobrevive  ✘ descartado  ⚠ incompleto  ░ sin leer", style="grey70")
     return Group(
-        Panel(table, title="mini harness", border_style="grey50"),
+        Panel(Group(plate(state), legend), title=f"placa · {len(vals)} secuencias", border_style="grey50"),
         Panel(Text("\n".join(ui["events"]) or "…"), title=f"loop · {loop}", border_style="grey50"),
         Panel(Text("\n\n".join(ui["messages"]) or "esperando…"), title="mensajes", border_style="grey50"),
         Text(bar, style="grey70"),

@@ -162,17 +162,18 @@ def test_a_normal_campaign_has_no_incomplete_sequences(campaign):
 
 
 # 8. TUI
-def test_render_paints_sequences_states_tokens_and_commit():
+def test_render_paints_the_plate_the_counts_tokens_and_commit():
     pytest.importorskip("rich")
     from rich.console import Console
     import tui_harness
-    state = {"seq_001": "SOBREVIVE", "seq_002": "criticizing", "seq_003": "queued", "seq_004": "INCOMPLETO"}
+    state = {"seq_001": "SOBREVIVE", "seq_002": "criticizing", "seq_003": "queued",
+             "seq_004": "INCOMPLETO", "seq_005": "unread"}
     ui = {"events": deque(["C → modelo (paso 1)"]), "messages": deque(["[critic · seq_001] ok"]),
           "step": 1, "agent": "critic", "tokens": 1234}
     console = Console(width=100, record=True, force_terminal=False, file=io.StringIO())
     console.print(tui_harness.render(state, ui, time.time(), {"commit": "abc1234"}))
     text = console.export_text()
-    assert all(t in text for t in ("seq_001", "SOBREVIVE", "criticizing", "queued", "INCOMPLETO", "1 incompletas", "1,234 tok", "abc1234"))
+    assert all(t in text for t in ("placa · 5 secuencias", "✔", "●", "○", "⚠", "░", "1⚠", "1░", "1,234 tok", "abc1234"))
 
 
 def test_tui_main_runs_from_start_to_finish(monkeypatch):
