@@ -276,3 +276,11 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 - Réplicas de la misma configuración (la entrada 10 explica cómo medirlas).
 - Decidir `NOTEBOOK_TAIL` con los datos de la entrada 13.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
+
+## Ideas para el post 02 (todavía sin implementar)
+
+- **Batch API por rondas.** El `while` por secuencia pasa a avanzar todas las secuencias por rondas (Explorer, Critic, rondas de herramientas): unas 3 o 4 rondas en lugar de unas 120 llamadas en fila, con la mitad de tarifa. Cambia el presupuesto de tokens (se estima antes de enviar) y el TUI (se actualiza por ronda). Falta comprobar si el Batch API acepta `ant auth login`.
+- **Revisor final.** Un rol que lee la carpeta de la corrida (`meta.json`, `events.jsonl`, `notebook.md`, `summary.json`) y entrega un `report.md` con lo que pasó, las anomalías (`INCOMPLETO`, cortes, crecimiento de tokens) y sugerencias. Hay dos modos: a ciegas (sin `truth`) y con `truth`. Prueba: darle a ciegas la corrida de la entrada 13 y ver si propone algo como `shuffle_null`, que sabemos que ayudó o no según la entrada 14.
+- **Memoria orquestada.** El Explorer relee el cuaderno completo y la entrada pasa de 3.175 a 44.315 tokens por secuencia (entrada 13). Hay que medir cuánto de esa memoria se usa: el Critic de `seq_015` cita una comparación con otras secuencias. Se puede comparar sin memoria, con las últimas N entradas y con un resumen mantenido por un curador (el rol equivalente en el preprint).
+- **Constructor de herramientas.** Un agente que escribe funciones a partir de pedidos del Critic, con tests ejecutados en aislamiento. La referencia para comparar es `shuffle_null`, escrita a mano.
+
