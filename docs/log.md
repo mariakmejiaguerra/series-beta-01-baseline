@@ -271,8 +271,7 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Leer el cuaderno de los 4 positivos descartados (`seq_004`, `seq_015`, `seq_019`, `seq_020`) y decidir si el fallo es del prompt, de la capacidad o de los datos.
+- Haiku 5.5 sobre v1 con el Critic v3, con el mismo `--shuffle 1`, y comparar con la entrada 13 según el pre-registro de la entrada 14.
 - Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.
 - Réplicas de la misma configuración (la entrada 10 explica cómo medirlas).
-- Decidir `NOTEBOOK_TAIL` con los datos de la entrada 13.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
