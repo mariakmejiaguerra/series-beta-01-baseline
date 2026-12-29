@@ -1,4 +1,4 @@
-# Series Beta · idea 000 . mini harness 
+# Series Beta · idea 001 . mini harness mejorado 
 
 Minimo ejemplo.
 
@@ -12,8 +12,9 @@ Minimo ejemplo.
 | Vista | `bin/tui_harness.py` | solo pinta eventos |
 
 ## Correr
+Asumimos que ya leíste [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while) y tienes el entorno `series-beta`. Este post añade dependencias, así que primero actualízalo:
 ```
-conda env create -f bin/environment.yaml && conda activate series-beta
+conda env update -f bin/environment.yaml --prune && conda activate series-beta
 ant auth login                 # inicia sesión; o: export ANTHROPIC_API_KEY=... (ver .env.example)
 python bin/tui_harness.py      # o: python bin/mini_harness.py
 ```
