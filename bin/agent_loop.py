@@ -3,6 +3,8 @@
 Un paso es una llamada al modelo (más las herramientas que pida). Un agente es un while de hasta max_steps pasos.
 Una tarea (una secuencia) usa dos agentes: Explorer y Critic. Ver el glosario del README."""
 
+MAX_TOKENS = 8000      # por llamada; incluye los bloques `thinking`, que Haiku 5.5 emite aunque no se pidan
+
 
 def agent_loop(client, model, system, user, tools=None, impls=None,
                max_steps=8, on_event=None):
@@ -15,7 +17,7 @@ def agent_loop(client, model, system, user, tools=None, impls=None,
     while step < max_steps:                      # <- el while
         step += 1
         emit({"type": "model_call", "step": step})
-        kwargs = dict(model=model, max_tokens=2000, system=system, messages=messages)
+        kwargs = dict(model=model, max_tokens=MAX_TOKENS, system=system, messages=messages)
         if tools:
             kwargs["tools"] = tools
         resp = client.messages.create(**kwargs)

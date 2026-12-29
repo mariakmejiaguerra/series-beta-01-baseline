@@ -22,7 +22,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from anthropic import Anthropic
-from agent_loop import agent_loop
+from agent_loop import agent_loop, MAX_TOKENS
 from pricing import cost_usd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,7 +99,7 @@ def start_run(shuffle=None, n=None, budget_tokens=None):
             run_id = f"{base}-{attempt}"
     meta = {"run_id": run_id, "commit": commit, "model": MODEL,
             "anthropic_version": version("anthropic"), "sampling": "default",
-            "max_steps": MAX_STEPS, "data": os.environ.get("HARNESS_DATA", DEFAULT_DATA),
+            "max_steps": MAX_STEPS, "max_tokens": MAX_TOKENS, "data": os.environ.get("HARNESS_DATA", DEFAULT_DATA),
             "dataset_sha": dataset_sha(), "n_sequences": len(load_sequences()),
             "shuffle_seed": shuffle, "n": n, "budget_tokens": budget_tokens,
             "date": datetime.now().isoformat(timespec="seconds")}

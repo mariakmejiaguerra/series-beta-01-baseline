@@ -169,6 +169,30 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ---
 
+## 11. Primera corrida real con Haiku 5.5 (5 secuencias) · `d651c00`
+
+`HARNESS_MODEL=claude-haiku-5-5 HARNESS_DATA=data/dataset_v1.json python bin/tui_harness.py --shuffle 1 --n 5`
+
+**Qué pasó:** Haiku 5.5 aceptó las llamadas con herramientas, sin error 400. Terminaron 2 de 5 secuencias: `seq_003` y `seq_002`, ambas `none`, `DESCARTADO`. Las otras 3 quedaron `INCOMPLETO`, entre ellas los dos positivos de la muestra (`seq_012` y `seq_038`). Nadie sobrevivió y ningún positivo se encontró.
+
+| secuencia | verdad | resultado | explorer | critic |
+|---|---|---|---|---|
+| seq_024 | none | INCOMPLETO | end_turn | max_tokens |
+| seq_003 | none | DESCARTADO | end_turn | end_turn |
+| seq_012 | repeat_array | INCOMPLETO | end_turn | max_tokens |
+| seq_002 | none | DESCARTADO | end_turn | end_turn |
+| seq_038 | repeat_array | INCOMPLETO | max_tokens | end_turn |
+
+**Por qué:** los eventos guardan los tipos de bloque de cada respuesta. Todas las llamadas de Haiku 5.5 empiezan con un bloque `thinking`, que cuenta contra `max_tokens`. En el Explorer de `seq_038` la respuesta fueron 2000 tokens y solo un bloque `thinking`: el modelo se quedó pensando y se cortó antes de escribir el texto. Es lo que la entrada 2 de este log sospechaba para `seq_004` del post 00 (2000 tokens y texto vacío), ahora observado con un modelo real. No sabemos si Sonnet 5.5 también emitía `thinking` en las corridas del post 00, porque ahí no guardábamos los bloques.
+
+**Qué se hizo:** `max_tokens` pasa de 2000 a 8000 por llamada (`MAX_TOKENS` en `agent_loop.py`), y `meta.json` lo guarda. Es una corrección del mismo tipo que la del post 00 (700 a 2000). Los 8000 son un tope para que el razonamiento quepa, no una estimación de lo que se necesita; el costo seguirá siendo lo que el modelo realmente genere.
+
+**Tokens y costo:** 24.643 de entrada y 17.073 de salida en las 5 secuencias, unos 8.300 tokens por secuencia, y `cost_usd_estimate` de 0,011 USD. El saldo de la Console bajó de 4,40 a 4,38. El saldo solo tiene dos decimales, así que 0,011 es compatible con una baja de 0,02 solo en el borde del redondeo. La tarifa de Haiku 5.5 queda sin confirmar con precisión: hace falta una corrida más cara para distinguirlo.
+
+**Lo que se mide:** tres de cinco `INCOMPLETO` con un tope de 2000 tokens muestran que la cobertura útil depende de `max_tokens` tanto como del modelo. Esta corrida no dice nada sobre la capacidad de Haiku, porque 3 de 5 secuencias ni siquiera llegaron a un veredicto.
+
+---
+
 ## Regla para decidir el modelo (fijada antes de correr)
 
 El modelo es una variable del experimento (`HARNESS_MODEL`, registrada en `meta.json`). Se empieza con Haiku 5.5 sobre v1 y v2 y se compara con las líneas base.
@@ -182,6 +206,6 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Primera corrida real: Haiku 5.5 sobre v1 y v2, con la regla de arriba.
+- Repetir la corrida de prueba con `max_tokens` 8000 y, si los INCOMPLETO bajan, la campaña completa de Haiku 5.5 sobre v1 y v2, con la regla de arriba.
 - Contrastar la tarifa de Haiku 5.5 con el saldo de la Console tras la primera corrida real (la página oficial ya coincide con la tabla).
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).

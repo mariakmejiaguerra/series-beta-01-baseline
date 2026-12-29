@@ -262,3 +262,9 @@ def test_a_planted_pattern_in_a_cut_sequence_counts_as_missed_incomplete(campaig
 def test_false_positives_are_survivors_without_the_planted_array(campaign):
     c = campaign()[1]["coverage"]
     assert "seq_002" not in c["false_positives"]
+
+
+def test_every_call_uses_the_same_max_tokens_and_meta_records_it(campaign):
+    run, _ = campaign()
+    assert {c["max_tokens"] for c in fake.CALLS} == {8000}
+    assert run["meta"]["max_tokens"] == 8000
