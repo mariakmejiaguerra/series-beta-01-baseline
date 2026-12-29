@@ -15,6 +15,7 @@ from pathlib import Path
 
 from anthropic import Anthropic
 from agent_loop import agent_loop
+from pricing import cost_usd
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = os.environ.get("HARNESS_MODEL", "claude-sonnet-5-5")
@@ -149,6 +150,7 @@ def finish_run(run):
                "incomplete": [x["id"] for x in r if x["status"] == "INCOMPLETO"],
                "tokens_in": sum(x["tokens_in"] for x in r),
                "tokens_out": sum(x["tokens_out"] for x in r)}
+    summary["cost_usd_estimate"] = cost_usd(summary["model"], summary["tokens_in"], summary["tokens_out"])
     (run["dir"] / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
 

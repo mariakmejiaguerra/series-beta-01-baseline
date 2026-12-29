@@ -71,8 +71,14 @@ def main():
     n = len(summary["results"]) if summary else len(sequences)
     print(f"datos: {data} · {n} de {len(sequences)} secuencias evaluadas")
     print(f"{'método':<10} {'aciertos':<28} tp fp tn fn")
-    for name, c in report(sequences, summary).items():
+    rows = report(sequences, summary)
+    for name, c in rows.items():
         print(f"{name:<10} {c['aciertos']:<28} {c['tp']:>2} {c['fp']:>2} {c['tn']:>2} {c['fn']:>2}")
+    cost = (summary or {}).get("cost_usd_estimate")
+    if summary and cost is not None:
+        right = rows["harness"]["tp"] + rows["harness"]["tn"]
+        per = f"{cost / right:.4f} USD por acierto" if right else "sin aciertos"
+        print(f"\nharness ({summary['model']}): {cost:.4f} USD estimados · {per}. Las reglas cuestan 0.")
 
 
 if __name__ == "__main__":
