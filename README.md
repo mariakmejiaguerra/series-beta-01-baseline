@@ -27,7 +27,7 @@ Versión en inglés: [arquitectura](docs/figures/architecture_series_beta_01_en.
 
 ## Línea base
 
-La línea base son tres reglas sin IA (`bin/baseline.py`). Cada una lee la secuencia y responde si hay un patrón; no ve `truth`. Responder "hay patrón" equivale a `SOBREVIVE` en el harness. Las reglas no cuestan nada y dan siempre la misma respuesta, así que el harness se compara contra ellas.
+La línea base son tres reglas sin IA (`bin/baseline.py`). Cada una lee la secuencia y responde si hay un patrón; no ve `truth`. Responder "hay patrón" equivale a `SOBREVIVE` en el harness. Las reglas no tienen costo por corrida y dan siempre la misma respuesta, así que el harness se compara contra ellas.
 
 | regla | qué hace | umbral |
 |---|---|---|
@@ -39,7 +39,7 @@ La línea base son tres reglas sin IA (`bin/baseline.py`). Cada una lee la secue
 
 Aciertos sobre 40 secuencias (10 positivos), con la línea base y con Haiku 5.5:
 
-| método | qué hace | v1 `sin-repeticiones` | v2 `sin-array` | costo |
+| método | qué hace | v1 `sin-repeticiones` | v2 `sin-array` | costo por corrida |
 |---|---|---|---|---|
 | `copias` | busca un k-mero repetido 5 o más veces | 37/40 | 37/40 | 0 |
 | `repetida` | busca una repetición exacta de 8 pb o más | 39/40 | 29/40 | 0 |

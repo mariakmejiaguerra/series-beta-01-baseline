@@ -121,7 +121,7 @@ Con la misma semilla, las `repeat_array` y las `chance_motif` son idénticas y e
 
 ## 7. Costo estimado de cada corrida · `pricing.py`
 
-**Qué cambió:** `bin/pricing.py` guarda la tarifa por modelo (Sonnet 5.5: 2 y 10 USD por millón de tokens; Haiku 5.5: 0,10 y 0,50). `summary.json` añade `cost_usd_estimate`, y `evaluate.py` imprime el costo y el costo por acierto del harness. Las reglas cuestan 0.
+**Qué cambió:** `bin/pricing.py` guarda la tarifa por modelo (Sonnet 5.5: 2 y 10 USD por millón de tokens; Haiku 5.5: 0,10 y 0,50). `summary.json` añade `cost_usd_estimate`, y `evaluate.py` imprime el costo y el costo por acierto del harness. Las reglas cuestan 0 por corrida.
 
 **Comprobación:** con las tarifas de Sonnet 5.5, la corrida 2 del post 00 (32.249 tokens de entrada y 17.462 de salida) da 0,24 USD, lo mismo que bajó el saldo de la Console.
 

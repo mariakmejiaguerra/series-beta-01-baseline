@@ -109,7 +109,7 @@ def main():
     if summary and cost is not None:
         right = rows["harness"]["tp"] + rows["harness"]["tn"]
         per = f"{cost / right:.4f} USD por acierto" if right else "sin aciertos"
-        print(f"\nharness ({summary['model']}): {cost:.4f} USD estimados · {per}. Las reglas cuestan 0.")
+        print(f"\nharness ({summary['model']}): {cost:.4f} USD estimados · {per}. Las reglas cuestan 0 por corrida.")
 
 
 if __name__ == "__main__":
