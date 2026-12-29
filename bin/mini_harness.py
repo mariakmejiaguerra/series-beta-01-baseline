@@ -2,6 +2,12 @@
 MINI HARNESS: Gestiona tareas descompuestas, Explorer + Critic, cuaderno
 compartido y falsificación antes de reportar. Todo con un while (agent_loop.py).
 
+Vocabulario (el mismo del preprint de Anthropic; glosario completo en el README):
+  tarea      analizar una secuencia: un Explorer y un Critic (process_sequence)
+  corrida    una ejecución del harness; deja una carpeta results/<corrida>/ (start_run)
+  campaña    todas las tareas de una corrida sobre un conjunto de datos (run_campaign)
+  réplica    la misma campaña lanzada otra vez, para medir cuánto varía (evaluate.py con varias corridas)
+
 Uso:  python bin/mini_harness.py [--shuffle SEED] [--n N] [--budget-tokens T]
 Credenciales: `ant auth login` o ANTHROPIC_API_KEY en el entorno (docs/api-key.md).
 """
@@ -157,6 +163,7 @@ def process_sequence(seq, run, on_event=None):
     notify({"type": "stage", "stage": status, "seq": seq["id"]})
     return res
 
+# Una campaña es el conjunto de tareas de una corrida; una réplica es otra campaña con la misma configuración.
 def tokens_used(run):
     return sum(r["tokens_in"] + r["tokens_out"] for r in run["results"])
 

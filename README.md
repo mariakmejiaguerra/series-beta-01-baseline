@@ -13,6 +13,24 @@ Minimo ejemplo.
 | Línea base | `bin/baseline.py` | reglas sin IA (copias, repetición más larga, siempre "no") |
 | Evaluación | `bin/evaluate.py` | compara reglas y corridas con `truth`; las `INCOMPLETO` se informan aparte |
 
+## Glosario
+
+Los términos son los del [preprint de Anthropic](#inspiración), donde una campaña es una ejecución completa del harness.
+
+| Término | Significa | En el código |
+|---|---|---|
+| Paso | una llamada al modelo y las herramientas que pida | una vuelta del `while` en `agent_loop` |
+| Agente | un `while` de hasta `max_steps` pasos con un rol (Explorer o Critic) | `agent_loop` |
+| Tarea | analizar una secuencia con un Explorer y luego un Critic | `process_sequence` |
+| Corrida | una ejecución del harness; deja una carpeta con `meta.json`, `events.jsonl`, `notebook.md` y `summary.json` | `start_run`, `results/<corrida>/` |
+| Campaña | todas las tareas de una corrida sobre un conjunto de datos | `run_campaign` |
+| Réplica | la misma campaña (modelo, datos, `--shuffle`, prompts) lanzada otra vez; el muestreo no se puede fijar, así que son repeticiones independientes | `evaluate.py` con varios `summary.json` |
+| Veredicto | `SOBREVIVE` o `DESCARTADO`, según la última palabra del Critic | `verdict()` |
+| `INCOMPLETO` | el Explorer o el Critic no terminó con `end_turn` (corte por `max_tokens` o bucle por `max_steps`); no es acierto ni error | `process_sequence` |
+| Sin leer | secuencia que el presupuesto de tokens dejó sin procesar | `unread` en `coverage` |
+| Cobertura | qué se leyó, qué no y cuántos patrones reales se perdieron por cada causa | `coverage` en `summary.json` |
+| Línea base | reglas sin IA que se miden sobre los mismos datos | `baseline.py` |
+
 ## Diagramas
 
 Arquitectura del harness y de la línea base:

@@ -1,4 +1,7 @@
-"""El while con infulas. Un agente es esto: llamar al modelo, ejecutar lo que pida, repetir."""
+"""El while con infulas. Un agente es esto: llamar al modelo, ejecutar lo que pida, repetir.
+
+Un paso es una llamada al modelo (más las herramientas que pida). Un agente es un while de hasta max_steps pasos.
+Una tarea (una secuencia) usa dos agentes: Explorer y Critic. Ver el glosario del README."""
 
 
 def agent_loop(client, model, system, user, tools=None, impls=None,
