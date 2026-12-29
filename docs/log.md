@@ -183,5 +183,5 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 ## Pendiente
 
 - Primera corrida real: Haiku 5.5 sobre v1 y v2, con la regla de arriba.
-- Verificar las tarifas de Haiku 5.5 contra la página oficial.
+- Contrastar la tarifa de Haiku 5.5 con el saldo de la Console tras la primera corrida real (la página oficial ya coincide con la tabla).
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
