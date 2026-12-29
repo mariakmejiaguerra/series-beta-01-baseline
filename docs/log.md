@@ -325,6 +325,18 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ---
 
+## Corridas guardadas
+
+Las carpetas de estas cinco corridas están en `docs/runs/` (`meta.json`, `events.jsonl`, `notebook.md`, `summary.json`). `python bin/evaluate.py docs/runs/<corrida>/summary.json` reproduce las tablas del log. El resto de `results/` queda fuera del repositorio.
+
+| entrada | corrida | modelo | datos |
+|---|---|---|---|
+| 11 | [`20261229-125305_d651c00`](runs/20261229-125305_d651c00) | Haiku 5.5, `max_tokens` 2000 | `dataset_v1`, 5 secuencias |
+| 12 | [`20261229-125826_a63ee85`](runs/20261229-125826_a63ee85) | Sonnet 5.5 | toy, 5 secuencias |
+| 13 | [`20261229-130807_ee93a4c`](runs/20261229-130807_ee93a4c) | Haiku 5.5, Critic v2 | `dataset_v1`, 40 secuencias |
+| 15 | [`20261229-133508_4053dda`](runs/20261229-133508_4053dda) | Haiku 5.5, Critic v3 | `dataset_v1`, 40 secuencias |
+| 16 | [`20261229-140406_bfd9a7a`](runs/20261229-140406_bfd9a7a) | Haiku 5.5, Critic v3 (réplica) | `dataset_v1`, 40 secuencias |
+
 ## Pendiente
 
 - Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.

@@ -1,0 +1,23 @@
+{
+  "run_id": "20261229-125826_a63ee85",
+  "commit": "a63ee85",
+  "model": "claude-sonnet-5-5",
+  "anthropic_version": "2.25.0",
+  "sampling": "default",
+  "max_steps": 8,
+  "max_tokens": 8000,
+  "data": "data/toy_sequences.json",
+  "dataset_sha": "5837b529",
+  "n_sequences": 5,
+  "shuffle_seed": 1,
+  "n": 5,
+  "budget_tokens": null,
+  "date": "2026-12-29T12:58:26",
+  "order": [
+    "seq_003",
+    "seq_004",
+    "seq_005",
+    "seq_001",
+    "seq_002"
+  ]
+}

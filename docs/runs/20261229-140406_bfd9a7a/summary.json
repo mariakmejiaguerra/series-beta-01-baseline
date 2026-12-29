@@ -1,0 +1,469 @@
+{
+  "run_id": "20261229-140406_bfd9a7a",
+  "commit": "bfd9a7a",
+  "model": "claude-haiku-5-5",
+  "anthropic_version": "2.25.0",
+  "sampling": "default",
+  "max_steps": 8,
+  "max_tokens": 8000,
+  "data": "data/dataset_v1.json",
+  "dataset_sha": "b6774e10",
+  "n_sequences": 40,
+  "shuffle_seed": 1,
+  "n": null,
+  "budget_tokens": null,
+  "date": "2026-12-29T14:04:06",
+  "order": [
+    "seq_024",
+    "seq_003",
+    "seq_012",
+    "seq_002",
+    "seq_038",
+    "seq_033",
+    "seq_006",
+    "seq_010",
+    "seq_018",
+    "seq_030",
+    "seq_035",
+    "seq_021",
+    "seq_039",
+    "seq_022",
+    "seq_028",
+    "seq_023",
+    "seq_011",
+    "seq_034",
+    "seq_019",
+    "seq_036",
+    "seq_040",
+    "seq_015",
+    "seq_027",
+    "seq_020",
+    "seq_014",
+    "seq_013",
+    "seq_001",
+    "seq_016",
+    "seq_004",
+    "seq_007",
+    "seq_026",
+    "seq_025",
+    "seq_031",
+    "seq_029",
+    "seq_032",
+    "seq_008",
+    "seq_017",
+    "seq_005",
+    "seq_037",
+    "seq_009"
+  ],
+  "coverage": {
+    "selected": 40,
+    "read": 40,
+    "unread": [],
+    "unread_pct": 0.0,
+    "planted_in_sample": [
+      "seq_012",
+      "seq_038",
+      "seq_010",
+      "seq_035",
+      "seq_022",
+      "seq_019",
+      "seq_015",
+      "seq_020",
+      "seq_004",
+      "seq_008"
+    ],
+    "found": [
+      "seq_010",
+      "seq_035",
+      "seq_022",
+      "seq_019",
+      "seq_008"
+    ],
+    "missed_unread": [],
+    "missed_read": [
+      "seq_012",
+      "seq_038",
+      "seq_015",
+      "seq_020",
+      "seq_004"
+    ],
+    "missed_incomplete": [],
+    "false_positives": [],
+    "budget_tokens": null,
+    "tokens_used": 1256408,
+    "tokens_over_budget": 0
+  },
+  "results": [
+    {
+      "id": "seq_024",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 8422,
+      "tokens_out": 4966,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_003",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 9243,
+      "tokens_out": 4681,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_012",
+      "status": "DESCARTADO",
+      "truth": "repeat_array",
+      "tokens_in": 6698,
+      "tokens_out": 4358,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_002",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 8826,
+      "tokens_out": 3228,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_038",
+      "status": "DESCARTADO",
+      "truth": "repeat_array",
+      "tokens_in": 8739,
+      "tokens_out": 5297,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_033",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 10226,
+      "tokens_out": 3758,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_006",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 11261,
+      "tokens_out": 3351,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_010",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 12489,
+      "tokens_out": 5392,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_018",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 16902,
+      "tokens_out": 3231,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_030",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 14863,
+      "tokens_out": 3555,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_035",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 15964,
+      "tokens_out": 6226,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_021",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 16933,
+      "tokens_out": 2690,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_039",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 18116,
+      "tokens_out": 2688,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_022",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 19276,
+      "tokens_out": 4827,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_028",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 20139,
+      "tokens_out": 2759,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_023",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 21878,
+      "tokens_out": 3722,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_011",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 22695,
+      "tokens_out": 3605,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_034",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 23441,
+      "tokens_out": 4860,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_019",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 24950,
+      "tokens_out": 5395,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_036",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 29460,
+      "tokens_out": 4297,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_040",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 27711,
+      "tokens_out": 4477,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_015",
+      "status": "DESCARTADO",
+      "truth": "repeat_array",
+      "tokens_in": 28124,
+      "tokens_out": 3734,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_027",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 29647,
+      "tokens_out": 3380,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_020",
+      "status": "DESCARTADO",
+      "truth": "repeat_array",
+      "tokens_in": 30853,
+      "tokens_out": 5405,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_014",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 31730,
+      "tokens_out": 3491,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_013",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 33233,
+      "tokens_out": 4796,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_001",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 34645,
+      "tokens_out": 2945,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_016",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 35311,
+      "tokens_out": 3696,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_004",
+      "status": "DESCARTADO",
+      "truth": "repeat_array",
+      "tokens_in": 36174,
+      "tokens_out": 5304,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_007",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 37530,
+      "tokens_out": 5497,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_026",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 39555,
+      "tokens_out": 3754,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_025",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 39953,
+      "tokens_out": 3760,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_031",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 41423,
+      "tokens_out": 2988,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_029",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 42232,
+      "tokens_out": 3963,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_032",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 43821,
+      "tokens_out": 4218,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_008",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 44678,
+      "tokens_out": 5278,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_017",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 46120,
+      "tokens_out": 3216,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_005",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 49655,
+      "tokens_out": 4172,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_037",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 48457,
+      "tokens_out": 4603,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_009",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 49773,
+      "tokens_out": 3699,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    }
+  ],
+  "survivors": [
+    "seq_010",
+    "seq_035",
+    "seq_022",
+    "seq_019",
+    "seq_008"
+  ],
+  "incomplete": [],
+  "tokens_in": 1091146,
+  "tokens_out": 165262,
+  "cost_usd_estimate": 0.1917
+}

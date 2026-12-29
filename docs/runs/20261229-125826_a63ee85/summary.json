@@ -1,0 +1,101 @@
+{
+  "run_id": "20261229-125826_a63ee85",
+  "commit": "a63ee85",
+  "model": "claude-sonnet-5-5",
+  "anthropic_version": "2.25.0",
+  "sampling": "default",
+  "max_steps": 8,
+  "max_tokens": 8000,
+  "data": "data/toy_sequences.json",
+  "dataset_sha": "5837b529",
+  "n_sequences": 5,
+  "shuffle_seed": 1,
+  "n": 5,
+  "budget_tokens": null,
+  "date": "2026-12-29T12:58:26",
+  "order": [
+    "seq_003",
+    "seq_004",
+    "seq_005",
+    "seq_001",
+    "seq_002"
+  ],
+  "coverage": {
+    "selected": 5,
+    "read": 5,
+    "unread": [],
+    "unread_pct": 0.0,
+    "planted_in_sample": [
+      "seq_002"
+    ],
+    "found": [
+      "seq_002"
+    ],
+    "missed_unread": [],
+    "missed_read": [],
+    "missed_incomplete": [],
+    "false_positives": [
+      "seq_003",
+      "seq_001"
+    ],
+    "budget_tokens": null,
+    "tokens_used": 48519,
+    "tokens_over_budget": 0
+  },
+  "results": [
+    {
+      "id": "seq_003",
+      "status": "SOBREVIVE",
+      "truth": "none",
+      "tokens_in": 3986,
+      "tokens_out": 3676,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_004",
+      "status": "DESCARTADO",
+      "truth": "chance_motif",
+      "tokens_in": 5152,
+      "tokens_out": 3296,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_005",
+      "status": "DESCARTADO",
+      "truth": "none",
+      "tokens_in": 6484,
+      "tokens_out": 2609,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_001",
+      "status": "SOBREVIVE",
+      "truth": "none",
+      "tokens_in": 7899,
+      "tokens_out": 4292,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    },
+    {
+      "id": "seq_002",
+      "status": "SOBREVIVE",
+      "truth": "repeat_array",
+      "tokens_in": 8278,
+      "tokens_out": 2847,
+      "explorer_stopped": "end_turn",
+      "critic_stopped": "end_turn"
+    }
+  ],
+  "survivors": [
+    "seq_003",
+    "seq_001",
+    "seq_002"
+  ],
+  "incomplete": [],
+  "tokens_in": 31799,
+  "tokens_out": 16720,
+  "cost_usd_estimate": 0.2308
+}
