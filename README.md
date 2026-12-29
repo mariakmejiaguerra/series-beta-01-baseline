@@ -43,6 +43,12 @@ Cuadrícula del experimento (lo punteado está por correr):
 
 Versión en inglés: [arquitectura](docs/figures/architecture_series_beta_01_en.svg) · [experimento](docs/figures/experiment_series_beta_01_en.svg).
 
+## Qué pasó al correrlo
+
+Haiku 5.5 sobre las 40 secuencias de `dataset_v1`, con el Critic que solo cuenta motivos (774 s, 36 de 40 aciertos, 6 de 10 positivos encontrados). La placa muestra cada secuencia como una celda: `✔` sobrevive, `✘` descartado. Los detalles están en la [entrada 13 de la bitácora](docs/log.md).
+
+![Haiku 5.5 sobre dataset_v1](docs/figures/haiku-v1.gif)
+
 ## Correr
 Asumimos que ya leíste [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while) y tienes el entorno `series-beta`. Este post añade dependencias, así que primero actualízalo:
 ```

@@ -220,6 +220,8 @@ El harness encontró el positivo (`seq_002`) y dejó sobrevivir a `seq_001` y `s
 
 **Resultado:** las 40 secuencias llegaron a un veredicto, cero `INCOMPLETO` y cero sin leer.
 
+![Haiku 5.5 sobre dataset_v1](figures/haiku-v1.gif)
+
 | método | aciertos | tp | fp | tn | fn |
 |---|---|---|---|---|---|
 | copias | 37/40 | 7 | 0 | 30 | 3 |
