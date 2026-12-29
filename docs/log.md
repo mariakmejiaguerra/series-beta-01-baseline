@@ -327,6 +327,5 @@ Métricas: aciertos, secuencias `INCOMPLETO`, costo por acierto y variación ent
 
 ## Pendiente
 
-- Haiku 5.5 sobre v1 con el Critic v3, con el mismo `--shuffle 1`, y comparar con la entrada 13 según el pre-registro de la entrada 14.
 - Haiku 5.5 sobre v2, con el mismo `--shuffle 1`.
 - Regenerar `bin/environment.lock.yml` (el entorno ahora incluye pytest).
