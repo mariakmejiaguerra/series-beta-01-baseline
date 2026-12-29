@@ -10,6 +10,8 @@ Minimo ejemplo.
 | Memoria | `results/<run>/notebook.md` | cuaderno por corrida |
 | Datos | `data/toy_sequences.json` | patrón real (seq_002) y patrón por azar (seq_004); `truth` no se muestra a los agentes |
 | Vista | `bin/tui_harness.py` | solo pinta eventos |
+| Línea base | `bin/baseline.py` | reglas sin IA (copias, repetición más larga, siempre "no") |
+| Evaluación | `bin/evaluate.py` | compara reglas y corridas con `truth`; las `INCOMPLETO` se informan aparte |
 
 ## Correr
 Asumimos que ya leíste [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while) y tienes el entorno `series-beta`. Este post añade dependencias, así que primero actualízalo:
@@ -19,6 +21,7 @@ ant auth login                 # inicia sesión; o: export ANTHROPIC_API_KEY=...
 python bin/tui_harness.py      # o: python bin/mini_harness.py
 ```
 Cada corrida crea `results/<fecha>_<hash>/` con `meta.json`, `events.jsonl`, `notebook.md`, `summary.json`.
+Para compararla con la línea base: `python bin/evaluate.py results/<corrida>/summary.json`.
 El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS_MODEL` (queda registrado en `meta.json`).
 
 ### ¿Sin API key?
@@ -26,10 +29,8 @@ El modelo por defecto es `claude-sonnet-5-5`; cámbialo con la variable `HARNESS
 - Para probar todo sin API ni costo: `pytest` (un cliente falso hace de modelo y comprueba que las piezas funcionan juntas; también desde el panel de pruebas de VSCode).
 - Para ver el TUI en movimiento sin API: `python bin/tests/demo_tui.py` (`--delay 2` imita la latencia del modelo real).
 
-## Qué pasó al correrlo
-![Corrida 3 del TUI](docs/figures/corrida-tres.gif)
-
-Tres corridas reales, cada una con un cambio: las respuestas se cortaban, el veredicto del Critic medía otra cosa, y al arreglarlo aparecieron dos problemas nuevos. Todo está en la [bitácora](docs/log.md).
+## Bitácora
+Cada cambio de este post, con lo que había, lo que cambió y por qué, está en [`docs/log.md`](docs/log.md). El punto de partida y las tres corridas reales del post 00 están en [`series-beta-00-while`](https://github.com/mariakmejiaguerra/series-beta-00-while/blob/post-00/docs/log.md).
 
 ## Inspiración
 Un harness mínimo, en la línea de la arquitectura de agentes de:

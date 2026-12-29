@@ -41,7 +41,7 @@ Verificado con macOS, Python 3.12 y `anthropic==2.25.0`: el repo crea el cliente
 6. **Corre el repo:** `python bin/tui_harness.py`
 
 ### Cuánto consume
-Una corrida procesa 5 secuencias y hace unas 15 llamadas al modelo. En nuestras corridas con `claude-sonnet-5-5` costó entre 0,12 y 0,24 USD (ver [`log.md`](log.md)). Después de tu primera corrida mira el saldo en la página de facturación para ver tu costo real.
+Una corrida procesa 5 secuencias y hace unas 15 llamadas al modelo. En nuestras corridas con `claude-sonnet-5-5` costó entre 0,12 y 0,24 USD (ver la [bitácora del post 00](https://github.com/mariakmejiaguerra/series-beta-00-while/blob/post-00/docs/log.md)). Después de tu primera corrida mira el saldo en la página de facturación para ver tu costo real.
 
 ### Seguridad
 - **Nunca subas tu clave** al repositorio ni la pegues en un chat o un issue. El `.gitignore` de este repo excluye `.env`, y `.env.example` solo lleva marcadores.
@@ -91,7 +91,7 @@ Verified on macOS with Python 3.12 and `anthropic==2.25.0`: the repo creates the
 6. **Run the repo:** `python bin/tui_harness.py`
 
 ### How much it uses
-One run processes 5 sequences and makes about 15 model calls. In our runs with `claude-sonnet-5-5` it cost between 0.12 and 0.24 USD (see [`log.md`](log.md)). After your first run, check the balance on the billing page to see your own cost.
+One run processes 5 sequences and makes about 15 model calls. In our runs with `claude-sonnet-5-5` it cost between 0.12 and 0.24 USD (see the [post 00 log](https://github.com/mariakmejiaguerra/series-beta-00-while/blob/post-00/docs/log.md)). After your first run, check the balance on the billing page to see your own cost.
 
 ### Security
 - **Never commit your key** or paste it in a chat or an issue. This repo's `.gitignore` excludes `.env`, and `.env.example` only holds placeholders.
